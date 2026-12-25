@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="color-scheme" content="light dark">
+  <title>Lafz admin</title>
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/admin/style.css">
+  <script type="module" src="/admin/app.js"></script>
+</head>
+<body>
+  <noscript>The Lafz admin site needs JavaScript.</noscript>
+
+  <main id="login" class="login" hidden>
+    <form>
+      <p class="word" lang="ur" dir="rtl">لفظ</p>
+      <h1>Lafz admin</h1>
+      <label>Email <input name="email" type="email" autocomplete="username" required></label>
+      <label>Password <input name="password" type="password" autocomplete="current-password" required></label>
+      <p class="error" role="alert"></p>
+      <button class="main">Log in</button>
+    </form>
+  </main>
+
+  <div id="site" hidden>
+    <header>
+      <div class="inner">
+        <div class="bar">
+          <span class="word" lang="ur" dir="rtl">لفظ</span>
+          <button id="refresh">Refresh</button>
+          <button id="logout">Log out</button>
+        </div>
+        <h1><span id="total">0</span> <span id="totalword">people have a Lafz account</span></h1>
+        <dl id="facts"></dl>
+      </div>
+    </header>
+
+    <main class="inner">
+      <p id="trouble" class="error" role="alert"></p>
+      <div class="pair">
+        <section aria-labelledby="days-title">
+          <h2 id="days-title">New accounts, last 14 days</h2>
+          <figure id="chart"></figure>
+          <details><summary>Show as a table</summary><table class="small"><thead><tr><th>Day</th><th class="num">New accounts</th></tr></thead><tbody id="days"></tbody></table></details>
+        </section>
+        <section aria-labelledby="looks-title">
+          <h2 id="looks-title">Favourite looks</h2>
+          <ol id="looks"></ol>
+        </section>
+      </div>
+
+      <section aria-labelledby="users-title">
+        <div class="tools">
+          <h2 id="users-title">Users</h2>
+          <label class="find"><span class="hide">Search by name or email</span><input id="q" type="search" placeholder="Search name or email" autocomplete="off"></label>
+          <label class="sort">Sort by
+            <select id="sort"><option value="newest">Newest</option><option value="active">Last active</option><option value="name">Name</option><option value="ai">Most AI use</option></select>
+          </label>
+        </div>
+        <div class="scroll">
+          <table id="users">
+            <thead><tr><th>Name</th><th>Email</th><th>Joined</th><th>Last active</th><th class="num">AI uses</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <p id="empty" hidden></p>
+        <nav id="pages" aria-label="Pages of users" hidden><button id="prev">Previous</button><span id="where"></span><button id="next">Next</button></nav>
+      </section>
+      <p class="fine">Passwords are stored scrambled and cannot be read here. Messages people type are never saved.</p>
+    </main>
+  </div>
+
+  <dialog id="person" aria-labelledby="person-name">
+    <h2 id="person-name"></h2>
+    <p id="person-email"></p>
+    <dl id="person-facts"></dl>
+    <div id="reset">
+      <button id="reset-ask">Give a new password</button>
+      <div id="reset-sure" hidden>
+        <p>The old password stops working and this person is logged out on every phone.</p>
+        <button id="reset-yes" class="main">Make new password</button> <button id="reset-no">Cancel</button>
+      </div>
+      <p id="reset-done" role="status"></p>
+    </div>
+    <button id="person-close" class="close" aria-label="Close">Close</button>
+  </dialog>
+</body>
+</html>

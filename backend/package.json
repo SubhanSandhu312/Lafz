@@ -1,0 +1,20 @@
+{
+  "name": "lafz-server",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env server.js",
+    "admin": "node --env-file-if-exists=.env scripts/admin.js",
+    "site": "node -e \"const f=require('fs');f.rmSync('public',{recursive:true,force:true});f.cpSync('../frontend','public',{recursive:true})\"",
+    "test": "node --env-file-if-exists=.env --test"
+  },
+  "dependencies": {
+    "express": "^5.3.0",
+    "helmet": "^9.0.0",
+    "mongodb": "^8.0.0"
+  }
+}

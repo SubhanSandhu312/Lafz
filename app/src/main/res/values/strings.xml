@@ -1,0 +1,7 @@
+<resources>
+    <string name="app_name">Lafz</string>
+    <string name="ime_label">Lafz Smart Keyboard</string>
+    <string name="assist_label">Polish with Lafz</string>
+    <string name="reply_label">Lafz smart replies</string>
+    <string name="subtype_main">English, Roman Urdu, اردو</string>
+</resources>

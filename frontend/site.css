@@ -1,0 +1,198 @@
+/* Hallmark · genre: playful · shape: the page is the keyboard · theme: Lafz's own brand (inherited from the app, 28 looks) · hero: a working keyboard docked to the first screen · nav: wordmark and three links · footer: one line · signature: pick a look and the whole site wears it */
+/* Hallmark · pre-emit critique: P5 H4 E4 S5 R4 V5 · weakest: R, cut a phone frame and a feature grid so the live keyboard carries the page */
+/* waive 65: colours come from the app's looks, the visitor chooses among 28 */
+@font-face { font-family: Figtree; src: url(/fonts/figtree.woff) format("woff"); font-weight: 300 900; font-display: swap }
+@font-face { font-family: Bricolage; src: url(/fonts/bricolage.woff) format("woff"); font-weight: 200 800; font-display: swap }
+@font-face { font-family: Nastaliq; src: url(/fonts/urdu.woff) format("woff"); font-weight: 400 700; font-display: swap; unicode-range: U+0600-06FF, U+200C-200F, U+FB50-FDFF, U+FE70-FEFF }
+
+:root {
+  --body: Figtree, Nastaliq, system-ui, sans-serif;
+  --head: Bricolage, Figtree, Nastaliq, sans-serif;
+  --urdu: Nastaliq, Figtree, serif;
+  --mono: ui-monospace, "Cascadia Code", Consolas, monospace;
+  --shade: rgb(0 0 0 / .22);
+  --white: #fff;
+  --wide: 1200px;
+  --side-gap: clamp(16px, 4vw, 40px);
+  --part: clamp(72px, 9vw, 120px);
+  --r: 9px;
+}
+
+* { box-sizing: border-box; margin: 0 }
+[hidden] { display: none !important }
+html { overflow-x: clip; scroll-behavior: smooth; background: var(--bg) }
+body { overflow-x: clip; background: var(--bg); color: var(--ink); font: 400 1.0625rem/1.55 var(--body); -webkit-font-smoothing: antialiased }
+.wrap { width: 100%; max-width: calc(var(--wide) + 2 * var(--side-gap)); margin-inline: auto; padding-inline: var(--side-gap) }
+h1, h2, h3 { font-family: var(--head); font-weight: 750; letter-spacing: -.03em; line-height: 1.02; text-wrap: balance; overflow-wrap: break-word; min-width: 0 }
+h1 { font-size: clamp(2.7rem, 7.1vw, 5.75rem); line-height: .96 }
+h2 { font-size: clamp(2rem, 4.6vw, 3.6rem); max-width: 18ch }
+.lead { color: var(--soft); font-size: clamp(1.06rem, 1.5vw, 1.2rem); max-width: 46ch; text-wrap: pretty }
+a { color: inherit; text-underline-offset: .2em; text-decoration-thickness: 1px }
+img { display: block; max-width: 100%; height: auto }
+button, input, textarea { font: inherit; color: inherit }
+:focus-visible { outline: 3px solid var(--word); outline-offset: 3px }
+.away { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden }
+.skip { position: absolute; left: 16px; top: -80px; z-index: 9; background: var(--accent); color: var(--on); padding: 12px 18px; border-radius: 12px }
+.skip:focus { top: 12px }
+
+/* top */
+.top { display: flex; align-items: center; justify-content: space-between; min-height: 68px }
+.mark { display: inline-flex; align-items: center; gap: 10px; font: 750 1.4rem/1 var(--head); letter-spacing: -.03em; text-decoration: none; min-height: 44px }
+.mark span { font: 700 1.35rem/1 var(--urdu); letter-spacing: 0; color: var(--word); padding-bottom: .2em }
+nav { display: flex; gap: clamp(2px, 1.5vw, 14px) }
+nav a { text-decoration: none; padding: 10px; min-height: 44px; display: inline-flex; align-items: center; white-space: nowrap }
+nav a:hover { text-decoration: underline }
+nav a[aria-current] { color: var(--word) }
+
+.get { display: inline-flex; align-items: center; justify-content: center; min-height: 56px; padding: 0 28px; border-radius: 16px; background: var(--accent); color: var(--on); font-weight: 700; font-size: 1.1rem; text-decoration: none; white-space: nowrap; transition: transform .16s ease }
+.get:hover { transform: translateY(-2px) }
+.get:active { transform: scale(.97) }
+small { display: block; color: var(--soft); font-size: .94rem }
+
+/* hero: the keyboard sits at the bottom of the first screen, as it does on a phone */
+.hero { min-height: calc(100svh - 68px); display: flex; flex-direction: column; justify-content: space-between; gap: 24px }
+.opening { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 300px); gap: 24px 48px; align-items: end; padding-top: clamp(12px, 3svh, 40px) }
+h1 { max-width: 11.5ch }
+.offer { display: grid; gap: 14px; justify-items: start }
+.offer p { font-size: 1.12rem; line-height: 1.4 }
+.chat { display: grid; grid-template-columns: minmax(0, 1fr); padding-bottom: 14px }
+textarea { width: 100%; resize: none; border: 0; border-radius: 22px; background: var(--panel); padding: 14px 22px; font-size: clamp(1.15rem, 2.2vw, 1.6rem); line-height: 1.35; caret-color: var(--word); field-sizing: content; min-height: 62px; max-height: 5.6em }
+textarea[dir=rtl] { font-family: var(--urdu); line-height: 1.9 }
+textarea.fresh { animation: fresh .5s cubic-bezier(.2, .8, .2, 1) }
+@keyframes fresh { from { opacity: 0; transform: translateY(8px) } }
+.say { min-height: 1.5em; padding: 6px 22px 0; color: var(--soft); font-size: .97rem }
+.say button { background: none; border: 0; padding: 0; min-height: 24px; color: var(--word); text-decoration: underline; cursor: pointer }
+
+.deck { background: var(--scene) center bottom / cover no-repeat var(--bg); padding: 10px 0 max(14px, env(safe-area-inset-bottom)) }
+.strip { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 2px 3px 10px; margin-inline: -3px }
+.strip button { flex: none; min-height: 44px; border: 0; border-radius: 12px; padding: 0 16px; background: var(--key-glass); cursor: pointer; font-weight: 550; white-space: nowrap; transition: transform .12s ease }
+.strip button:active { transform: scale(.95) }
+.strip button[data-hot] { background: var(--accent); color: var(--on) }
+.strip .look { margin-left: auto }
+
+/* keys, the same rows and widths as in the app */
+.keys { --k: clamp(46px, 6.6svh, 60px); user-select: none; -webkit-user-select: none; touch-action: manipulation; max-width: 1200px; margin-inline: auto }
+.row { display: flex }
+.row > i { flex: 0 1 0 }
+.key { position: relative; flex: 1 1 0; min-width: 0; height: var(--k); padding: 3px; border: 0; background: none; cursor: pointer; font: 450 clamp(1.15rem, 2vw, 1.5rem)/1 var(--body) }
+.key > span { display: grid; place-items: center; height: 100%; border-radius: var(--r); background: var(--key-glass); overflow: hidden; transition: transform .09s ease }
+.key.side > span { background: var(--side-glass) }
+.key.enter > span { background: var(--accent); color: var(--on) }
+.key.small { font-size: clamp(.78rem, 1.3vw, 1rem) }
+.key small { position: absolute; right: 9px; top: 7px; font-size: .68rem; line-height: 1; color: var(--soft) }
+.key svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round }
+.key[lang=ur] { font-family: var(--urdu); font-size: clamp(.95rem, 1.6vw, 1.25rem) }
+.key[lang=ur] > span { padding-bottom: .5em }
+.key.down > span { transform: scale(.93) }
+.key.down::after { content: attr(data-pop); position: absolute; left: 50%; bottom: calc(100% - 4px); min-width: 50px; padding: 12px 10px 14px; border-radius: 14px; background: var(--accent); color: var(--on); font-size: 1.7rem; text-align: center; translate: -50% 0; pointer-events: none; z-index: 3 }
+.key.wideKey.down::after, .key.side.down::after, .key.enter.down::after { content: none }
+.key.on > span { background: var(--accent); color: var(--on) }
+@media (hover: hover) { .key:hover > span, .strip button:hover { box-shadow: inset 0 0 0 2px var(--word) } }
+
+/* people */
+.people { padding-block: var(--part) }
+h2 + .lead { margin-top: 20px }
+.thought { margin-top: clamp(36px, 6vw, 72px); font-size: 1.12rem; color: var(--soft) }
+.thought q { color: var(--ink) }
+.sent { list-style: none; padding: 0; margin-top: 8px }
+.sent li { display: grid; grid-template-columns: minmax(0, 170px) minmax(0, 1fr); gap: 6px 32px; align-items: baseline; padding-block: clamp(18px, 2.6vw, 30px) }
+.sent li + li { border-top: 1px solid var(--line) }
+.sent b { font-weight: 650; color: var(--word); font-size: 1.12rem }
+.sent p { font: 600 clamp(1.4rem, 3.3vw, 2.5rem)/1.18 var(--head); letter-spacing: -.02em; text-wrap: balance; max-width: 26ch }
+
+/* rearrange */
+.board { background: var(--panel); padding-block: var(--part) }
+.pair { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 20px 48px; align-items: end }
+.pair .lead { margin: 0 }
+.board .lead, .code .lead { color: var(--soft-panel) }
+.bench { margin-top: clamp(32px, 5vw, 56px); padding: 14px; border-radius: 24px; background: var(--scene) center / cover no-repeat var(--bg) }
+.bench .keys { --k: calc(var(--tall, 1) * 60px); --r: var(--round, 9px) }
+.knobs { display: flex; flex-wrap: wrap; gap: 14px 28px; align-items: center; margin-top: 22px }
+.knobs button { min-height: 44px; border: 0; border-radius: 12px; padding: 0 18px; background: var(--accent); color: var(--on); font-weight: 600; cursor: pointer }
+.knobs label { display: inline-flex; align-items: center; gap: 12px; min-height: 44px }
+.knobs input { accent-color: var(--word); width: 130px }
+.pick { display: flex; gap: 8px }
+.note { flex: 1 1 220px }
+
+/* slips */
+.learn { padding-block: var(--part); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px 64px; align-items: center }
+.learn ol { list-style: none; padding: 0; display: grid; gap: 30px }
+.learn img { width: 100%; border-radius: 16px }
+.learn li p { margin-top: 12px }
+
+/* code */
+.code { background: var(--panel); padding-block: var(--part) }
+.ask { margin-block: clamp(28px, 4vw, 48px); display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); gap: 20px 48px; align-items: start }
+.ask p { font: 600 clamp(1.4rem, 2.6vw, 2.1rem)/1.2 var(--head); letter-spacing: -.02em; text-wrap: balance }
+pre { font: 450 clamp(.82rem, 1.35vw, 1.05rem)/1.65 var(--mono); background: var(--bg); padding: clamp(18px, 2.6vw, 32px); border-radius: 20px; overflow-x: auto; tab-size: 4 }
+
+/* looks */
+.looks { padding-block: var(--part) }
+.rack { margin-top: clamp(32px, 5vw, 56px); display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 208px), 1fr)); gap: 24px 16px }
+.rack button { background: none; border: 0; padding: 0; text-align: left; cursor: pointer; display: grid; gap: 8px; border-radius: 14px }
+.rack img { width: 100%; border-radius: 14px; aspect-ratio: 822 / 540; object-fit: cover; transition: transform .2s ease }
+.rack button:hover img { transform: translateY(-3px) }
+.rack button[aria-pressed=true] img { box-shadow: 0 0 0 4px var(--word) }
+.rack button[aria-pressed=true] span { color: var(--word); font-weight: 650 }
+
+/* end */
+.end { background: var(--scene) center / cover no-repeat var(--bg) }
+.end > .wrap { max-width: none; background: var(--veil); padding: var(--part) max(var(--side-gap), calc((100% - var(--wide)) / 2)); display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 40px 64px; align-items: center }
+.end .get { margin-block: 28px 12px }
+.end .lead, .end small { color: var(--ink) }
+figure { text-align: center; max-width: 200px }
+figure img { border-radius: 20px; background: var(--white) }
+figcaption { margin-top: 12px; font-size: .97rem; line-height: 1.4 }
+footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 32px; padding-block: 32px; align-items: center }
+footer p { max-width: 44ch; color: var(--soft) }
+footer nav { flex-wrap: wrap; margin-left: -10px }
+
+/* What's new and Help */
+.page { padding-block: clamp(32px, 6vw, 80px) var(--part) }
+.page h1 { max-width: 16ch; font-size: clamp(2.5rem, 6vw, 4.75rem) }
+.page h1 + .lead { margin-top: 20px }
+.releases { list-style: none; padding: 0; margin-top: clamp(40px, 6vw, 80px) }
+.releases > li { display: grid; grid-template-columns: minmax(0, 220px) minmax(0, 1fr); gap: 12px 48px; padding-block: clamp(28px, 4vw, 48px); border-top: 1px solid var(--line) }
+.releases h2 { font-size: clamp(2.6rem, 6vw, 4.5rem) }
+.releases time { color: var(--soft); display: block; margin-top: 8px }
+.releases ul { padding: 0; list-style: none; display: grid; gap: 14px; font-size: 1.16rem; max-width: 52ch }
+.steps { counter-reset: n; list-style: none; padding: 0; margin-top: clamp(40px, 6vw, 72px); display: grid; gap: clamp(28px, 4vw, 44px) }
+.steps li { counter-increment: n; display: grid; grid-template-columns: 88px minmax(0, 1fr); gap: 0 24px }
+.steps li::before { content: counter(n); font: 750 clamp(3rem, 6vw, 4.5rem)/.85 var(--head); color: var(--word); grid-row: span 2 }
+.steps h2 { font-size: clamp(1.4rem, 2.4vw, 1.9rem); max-width: none; line-height: 1.15 }
+.steps p { max-width: 54ch; color: var(--soft); margin-top: 8px }
+.band { background: var(--panel); padding-block: var(--part) }
+.band .lead { color: var(--soft-panel) }
+.facts { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px 64px; margin-top: clamp(32px, 5vw, 56px) }
+.facts dt { font-weight: 700; font-size: 1.16rem }
+.facts dd { margin: 6px 0 0; max-width: 48ch; color: var(--soft-panel) }
+
+@media (max-width: 860px) {
+  .opening, .pair, .learn, .ask, .facts { grid-template-columns: minmax(0, 1fr) }
+  .opening { gap: 18px }
+  h1 { max-width: 10ch }
+  .end > .wrap { grid-template-columns: minmax(0, 1fr) }
+  .end figure { display: none }
+  .deck > .wrap { padding-inline: 6px }
+  .bench { margin-inline: calc(8px - var(--side-gap)); padding: 8px 4px; border-radius: 18px }
+  .strip { padding-inline: 6px }
+}
+@media (max-width: 560px) {
+  .sent li, .releases > li { grid-template-columns: minmax(0, 1fr) }
+  .rack { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 12px }
+  .steps li { grid-template-columns: 52px minmax(0, 1fr); gap: 0 14px }
+  .top nav a[href="#looks"] { display: none }
+  .key small { right: 6px; top: 6px; font-size: .58rem }
+  .key { padding: 3px 2.5px }
+  .key.small { font-size: .7rem; white-space: nowrap }
+  .get { width: 100% }
+  .offer { justify-items: stretch }
+}
+@media (max-height: 760px) and (min-width: 861px) { h1 { font-size: clamp(2.7rem, 5.4vw, 4.4rem) } }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto }
+  *, ::before, ::after { animation: none !important; transition: none !important }
+}
+.dl { margin-top: 48px; display: grid; gap: 12px; justify-items: start }
+.plain dd { color: var(--soft) }
+.band + .page { padding-top: var(--part) }

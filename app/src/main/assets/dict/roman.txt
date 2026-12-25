@@ -1,0 +1,327 @@
+main|میں|mai mein mn mei
+hoon|ہوں|hun hon hu hoo
+hai|ہے|hy he hey h
+hain|ہیں|hen hein hyn hn
+ho|ہو|
+tha|تھا|
+thi|تھی|thee
+thay|تھے|the thy
+aap|آپ|ap aape
+tum|تم|tm
+hum|ہم|hm
+woh|وہ|wo vo
+yeh|یہ|ye yh
+kya|کیا|kia kiya kea
+kyun|کیوں|kyu kiun kyon q kiu
+kaise|کیسے|kese kesy kaisay kesay kaisy
+kaisa|کیسا|kesa
+kaisi|کیسی|kesi
+kahan|کہاں|kahaan kha khan
+kab|کب|kb
+kaun|کون|kon
+kitna|کتنا|ktna
+kitne|کتنے|kitnay kitny
+kitni|کتنی|
+nahi|نہیں|nai nhi nahin nahe nae nhe
+haan|ہاں|han hanji haa
+ji|جی|jee g
+acha|اچھا|achha accha axha
+achi|اچھی|achhi
+achay|اچھے|ache achy achhe
+theek|ٹھیک|thek thik theak teek
+bohat|بہت|bht bahut boht bhot bohot buhat
+mujhe|مجھے|mjhe mujhay mujhy mjy mjhy mujay
+mera|میرا|mra
+meri|میری|mri
+mere|میرے|meray mery
+tera|تیرا|
+teri|تیری|
+tere|تیرے|teray
+tumhara|تمہارا|tumhra tmhara
+tumhari|تمہاری|tmhari
+tumhare|تمہارے|tumharay tmhare
+humara|ہمارا|hamara
+humari|ہماری|hamari
+humare|ہمارے|hamare hamaray
+aapka|آپ کا|apka
+aapki|آپ کی|apki
+aapke|آپ کے|apke apkay
+uska|اس کا|
+uski|اس کی|
+unka|ان کا|
+unki|ان کی|
+isko|اس کو|
+usko|اس کو|
+unko|ان کو|
+ka|کا|
+ki|کی|
+ke|کے|kay ky
+ko|کو|
+se|سے|say sy
+par|پر|pr
+pe|پہ|pay
+tak|تک|tk
+aur|اور|or ore
+lekin|لیکن|lakin lkn lekn
+magar|مگر|mgr
+agar|اگر|agr
+to|تو|tou
+bhi|بھی|b bhe
+hi|ہی|
+phir|پھر|phr fir
+ab|اب|
+abhi|ابھی|abi abhe
+aaj|آج|aj
+kal|کل|kl
+parso|پرسوں|parson
+subah|صبح|suba subha
+shaam|شام|sham
+raat|رات|rat
+din|دن|
+waqt|وقت|wqt wakt
+baje|بجے|bajay bjy
+kaam|کام|kam
+ghar|گھر|ghr gher
+school|سکول|
+university|یونیورسٹی|uni
+dost|دوست|
+doston|دوستوں|
+bhai|بھائی|bhae bhi-jan
+behan|بہن|behen
+ammi|امی|ami
+abbu|ابو|abu
+baba|بابا|
+beta|بیٹا|
+beti|بیٹی|
+sir|سر|
+log|لوگ|
+naam|نام|nam
+baat|بات|bat
+baatein|باتیں|batein baten
+karna|کرنا|krna
+karo|کرو|kro
+karta|کرتا|krta
+karti|کرتی|krti
+karte|کرتے|krte kartay krty
+karein|کریں|kren karen krein
+kar|کر|kr
+karke|کر کے|krke karkay
+kiya|کیا|
+raha|رہا|rha
+rahi|رہی|rhi
+rahe|رہے|rahay rhe rhy rahy
+gaya|گیا|gya gia
+gayi|گئی|gai gyi
+gaye|گئے|gaey gye gay
+jana|جانا|jaana
+jao|جاؤ|
+jata|جاتا|jaata
+jati|جاتی|
+aana|آنا|ana
+aao|آؤ|ao
+aya|آیا|aaya
+ayi|آئی|aayi ai
+aye|آئے|aaye
+aa|آ|
+ja|جا|
+de|دے|day
+dena|دینا|
+diya|دیا|dia
+do|دو|
+le|لے|lay
+lena|لینا|
+liya|لیا|lia
+lo|لو|
+liye|لیے|lye liay liya-hai lie
+hona|ہونا|
+hoga|ہوگا|hga
+hogi|ہوگی|hgi
+honge|ہوں گے|hongay
+hua|ہوا|howa
+hui|ہوئی|hoi
+sakta|سکتا|skta
+sakti|سکتی|skti
+sakte|سکتے|sakty skte saktay
+chahiye|چاہیے|chahye chaiye chahie chahiay
+chahta|چاہتا|
+chahti|چاہتی|
+batao|بتاؤ|btao bato
+bata|بتا|bta
+bataya|بتایا|btaya
+dekho|دیکھو|dekhao dkho
+dekha|دیکھا|dkha
+dekhna|دیکھنا|
+suno|سنو|
+suna|سنا|
+bolo|بولو|
+bola|بولا|
+kaha|کہا|
+kehna|کہنا|
+pata|پتا|pta
+maloom|معلوم|malum
+samajh|سمجھ|smjh samjh smj
+khana|کھانا|
+pani|پانی|paani
+chai|چائے|chae chay
+wala|والا|
+wali|والی|
+wale|والے|walay waly
+sab|سب|sb
+kuch|کچھ|kch kuchh
+koi|کوئی|koe
+sirf|صرف|srf
+bas|بس|bs
+bilkul|بالکل|blkul bilkol
+zaroor|ضرور|zarur zroor
+shayad|شاید|shyd shaid
+jaldi|جلدی|jldi
+dair|دیر|der
+pehle|پہلے|pehlay phle pehly pahle
+baad|بعد|bad
+saath|ساتھ|sath
+paas|پاس|pas
+andar|اندر|
+bahar|باہر|
+upar|اوپر|uper
+neeche|نیچے|niche
+yahan|یہاں|yahaan yaha yhn
+wahan|وہاں|waha whn
+idhar|ادھر|
+udhar|ادھر|
+kyunke|کیونکہ|kyunkay kiunke kyunki
+isliye|اس لیے|islye
+jab|جب|jb
+tab|تب|tb
+jo|جو|
+jaise|جیسے|jese jesay jaisay
+aisa|ایسا|esa
+aise|ایسے|ese aisay
+waise|ویسے|wese waisay
+khush|خوش|khus
+khushi|خوشی|
+udaas|اداس|udas
+pyar|پیار|pyaar
+mohabbat|محبت|muhabbat mohabat
+zindagi|زندگی|zindgi zndgi
+dil|دل|
+dua|دعا|duaa
+duaon|دعاؤں|
+allah|اللہ|
+inshallah|ان شاء اللہ|insha-allah
+mashallah|ماشاء اللہ|
+alhamdulillah|الحمد للہ|alhamdulilah
+jazakallah|جزاک اللہ|
+salam|سلام|slm
+assalam|السلام|asslam
+alaikum|علیکم|alikum
+walaikum|وعلیکم|
+shukriya|شکریہ|shukria shukrya
+meherbani|مہربانی|mehrbani
+maaf|معاف|maf
+mazrat|معذرت|mazarat
+mubarak|مبارک|mubark mbrk
+eid|عید|
+ramadan|رمضان|ramzan
+khuda|خدا|
+hafiz|حافظ|
+khair|خیر|
+khairiyat|خیریت|kheriat khairyat
+umeed|امید|umed
+masla|مسئلہ|maslah mslah
+masle|مسئلے|
+mushkil|مشکل|mushkl
+asaan|آسان|asan
+zyada|زیادہ|ziada zada zyda ziyada
+kam|کم|
+bara|بڑا|bra
+bari|بڑی|
+chota|چھوٹا|chhota
+choti|چھوٹی|
+naya|نیا|
+nayi|نئی|
+purana|پرانا|
+sahi|صحیح|sahe shi
+ghalat|غلط|galat glt
+sach|سچ|
+jhoot|جھوٹ|
+paisa|پیسہ|pesa
+paise|پیسے|pese paisay pesay
+rupay|روپے|rupees rupaye
+kitab|کتاب|
+parhna|پڑھنا|parna
+parhai|پڑھائی|parhae
+likhna|لکھنا|
+imtihan|امتحان|
+ustad|استاد|
+shehar|شہر|shehr
+mulk|ملک|
+pakistan|پاکستان|
+gari|گاڑی|gaari
+raste|راستے|rastay raaste
+rasta|راستہ|raasta
+intezar|انتظار|intizar
+yaad|یاد|yad
+bhool|بھول|bhul
+milna|ملنا|
+milte|ملتے|miltay
+milo|ملو|
+mila|ملا|
+chalo|چلو|chlo
+chal|چل|
+chalte|چلتے|chaltay
+soch|سوچ|
+sona|سونا|
+uth|اٹھ|
+baith|بیٹھ|beth
+bhej|بھیج|bhj
+bhejo|بھیجو|bhejdo
+kharab|خراب|khrab
+tabiyat|طبیعت|tabiat tabyat
+bimar|بیمار|beemar
+aram|آرام|araam
+dard|درد|
+thora|تھوڑا|thoda
+thori|تھوڑی|
+bacha|بچہ|bachcha
+bachay|بچے|bache bachy
+larka|لڑکا|
+larki|لڑکی|
+shadi|شادی|shaadi
+gussa|غصہ|ghussa
+hansi|ہنسی|
+yaar|یار|yr yar
+janab|جناب|
+sahab|صاحب|sahib
+wajah|وجہ|waja
+taake|تاکہ|taakay takay
+warna|ورنہ|wrna
+matlab|مطلب|mtlb mtlab
+apna|اپنا|
+apni|اپنی|
+apne|اپنے|apnay apny
+khud|خود|khd
+dono|دونوں|donon
+ek|ایک|aik
+teen|تین|
+char|چار|
+paanch|پانچ|panch
+kisi|کسی|
+kis|کس|
+jis|جس|
+is|اس|
+us|اس|
+in|ان|
+un|ان|
+kehte|کہتے|kehtay kehty
+lagta|لگتا|lgta
+lagti|لگتی|
+laga|لگا|lga
+deta|دیتا|
+leta|لیتا|
+rakho|رکھو|rkho
+rakh|رکھ|rkh
+band|بند|
+khol|کھول|
+saal|سال|
+mahina|مہینہ|maheena
+hafta|ہفتہ|

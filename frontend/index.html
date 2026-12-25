@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en" data-look="truckart">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lafz, the keyboard for English, Roman Urdu and Urdu</title>
+<meta name="description" content="A free Android keyboard that corrects, rewrites and translates what you type, in the chat you are already in.">
+<meta name="theme-color" content="#0D4F52">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/bricolage.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="/looks.css">
+<script type="module" src="/site.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top wrap">
+  <a class="mark" href="/" aria-label="Lafz, home"><span lang="ur" dir="rtl">لفظ</span>Lafz</a>
+  <nav aria-label="Pages"><a href="#looks">Looks</a><a href="/new/">What’s new</a><a href="/help/">Help</a></nav>
+</header>
+
+<main id="main">
+<section class="hero" aria-labelledby="say">
+  <div class="wrap opening">
+    <h1 id="say">Say it clearly, in your own voice.</h1>
+    <div class="offer">
+      <p>A free Android keyboard for English, Roman Urdu and Urdu.</p>
+      <a class="get" href="/api/download">Download for Android</a>
+      <small data-version>For Android 8 and newer</small>
+    </div>
+  </div>
+  <div class="try" id="try">
+    <div class="wrap">
+      <form class="chat" autocomplete="off">
+        <label class="away" for="text">Your message</label>
+        <textarea id="text" rows="2" inputmode="none" spellcheck="false" maxlength="180">sir i am not come today because i am ill</textarea>
+        <p class="say" role="status"></p>
+      </form>
+    </div>
+    <div class="deck">
+      <div class="wrap">
+        <div class="strip" role="group" aria-label="Tools"></div>
+        <div class="keys" id="keys" role="group" aria-label="Lafz keyboard"></div>
+        <noscript><img src="/img/looks/truckart.webp" width="822" height="540" alt="The Lafz keyboard in the Truck Art look"></noscript>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="people wrap" aria-labelledby="who">
+  <h2 id="who">Ammi, Sir and Bilal should not get the same message.</h2>
+  <p class="lead">Tell Lafz who you are writing to. The same thought comes out in the right words.</p>
+  <p class="thought">You think: <q>I will be late today</q></p>
+  <ul class="sent">
+    <li><b>Ammi</b><p lang="ur-Latn">Ammi, aaj mujhe thori der ho jaye gi. Aap fikar na karein.</p></li>
+    <li><b>Sir Ahmed</b><p>Respected Sir, I will be a little late today. I apologise for the delay.</p></li>
+    <li><b>Bilal</b><p lang="ur-Latn">yaar thori der ho jaye gi, tum log shuru karo</p></li>
+  </ul>
+</section>
+
+<section class="board" id="board" aria-labelledby="move">
+  <div class="wrap">
+    <div class="pair">
+      <h2 id="move">Put the keys where your thumbs already go.</h2>
+      <p class="lead">Tap one key, then another, and they trade places. Or let Lafz copy the keyboard you used before, from one screenshot. It is saved with your email and follows you to any phone.</p>
+    </div>
+    <div class="bench">
+      <div class="keys" id="bench" role="group" aria-label="Keyboard you can rearrange"></div>
+    </div>
+    <div class="knobs">
+      <p class="note" role="status">Tap a key to begin.</p>
+      <div class="pick" hidden><button type="button" data-do="narrow">Narrower</button><button type="button" data-do="wide">Wider</button></div>
+      <label>Key height <input type="range" id="tall" min="80" max="140" value="100" step="5"></label>
+      <label>Corners <input type="range" id="round" min="0" max="22" value="9"></label>
+      <button type="button" data-do="normal">Back to normal</button>
+    </div>
+  </div>
+</section>
+
+<section class="learn wrap" aria-labelledby="slips">
+  <div>
+    <h2 id="slips">You keep hitting R when you want T. It notices.</h2>
+    <p class="lead">Lafz counts the keys you go back to fix, then offers one tiny change. Nothing moves without your yes, and you can switch it off.</p>
+  </div>
+  <ol>
+    <li><img src="/img/offer.webp" width="822" height="96" alt="Lafz asks: I noticed your slips. Try a tiny fix?" loading="lazy"><p>You type with it for a day.</p></li>
+    <li><img src="/img/judge.webp" width="822" height="96" alt="Lafz asks: Is typing easier with my small fix? No, or keep it." loading="lazy"><p>Keep it, or go back. Every version stays in your history.</p></li>
+  </ol>
+</section>
+
+<section class="code" aria-labelledby="only">
+  <div class="wrap">
+    <h2 id="only">Ask for code. Get the code, and only the code.</h2>
+    <div class="ask">
+      <p lang="ur-Latn">c++ mein program jo do numbers ka sum kare</p>
+      <pre tabindex="0" aria-label="The answer"><code>#include &lt;iostream&gt;
+using namespace std;
+
+int main() {
+    double num1, num2;
+    cout &lt;&lt; "Enter two numbers: ";
+    cin &gt;&gt; num1 &gt;&gt; num2;
+    cout &lt;&lt; "Sum = " &lt;&lt; num1 + num2 &lt;&lt; endl;
+    return 0;
+}</code></pre>
+    </div>
+    <p class="lead">A real answer from the app. You can also paste code that does not run, and get it back corrected with a short list of what was wrong.</p>
+  </div>
+</section>
+
+<section class="looks wrap" id="looks" aria-labelledby="wear">
+  <div class="pair">
+    <h2 id="wear">28 looks. This page is wearing <span data-name>Truck Art</span>.</h2>
+    <p class="lead">Tap another one and the whole page changes, the keyboard at the top too.</p>
+  </div>
+  <div class="rack" role="group" aria-label="Looks"></div>
+</section>
+</main>
+
+<section class="end" id="download" aria-labelledby="get">
+  <div class="wrap">
+    <div>
+      <h2 id="get">Put Lafz on your phone.</h2>
+      <p class="lead">Open the file after it downloads and allow the install. Lafz then walks you through the rest. <a href="/help/">See each step</a></p>
+      <a class="get" href="/api/download">Download for Android</a>
+      <small data-version>For Android 8 and newer</small>
+    </div>
+    <figure><img src="/img/qr.svg" width="200" height="200" alt="QR code of lafz-keyboard.vercel.app" loading="lazy"><figcaption>On a computer? Scan this with your phone.</figcaption></figure>
+  </div>
+</section>
+<footer class="wrap">
+  <p>Lafz means “word” in Urdu. It began as a student project for a Mobile Development lab.</p>
+  <nav aria-label="More"><a href="/new/">What’s new</a><a href="/help/">Help</a><a href="/help/#privacy">Privacy</a><a href="https://github.com/SubhanSandhu312/Lafz">Source code</a></nav>
+</footer>
+</body>
+</html>

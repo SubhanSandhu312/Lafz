@@ -1,0 +1,26 @@
+[
+  {
+    "code": 3,
+    "name": "1.2",
+    "date": "2026-12-25",
+    "notes": [
+      "Arrange your own keyboard: swap any two keys, make them wider, taller or rounder, and go back to normal with one tap. It is saved with your account.",
+      "Copy the shape of your old keyboard, from a list or from a screenshot.",
+      "Lafz notices which keys you often miss and offers a tiny fix. You try it, then keep it or go back. You can switch this off.",
+      "Three coding tools: fix my code, write code, explain code.",
+      "Switches for autocorrect and for the letter that pops up while typing.",
+      "New versions now tell you when they are ready."
+    ]
+  },
+  {
+    "code": 2,
+    "name": "1.1",
+    "date": "2026-12-24",
+    "notes": [
+      "28 keyboard looks, from Truck Art and Ajrak to moving stars, rain and snow.",
+      "Accounts, so your look follows you to another phone.",
+      "Hold delete and slide left to choose how many words to remove.",
+      "Tools work inside the box you are typing in, only when you press Go."
+    ]
+  }
+]
