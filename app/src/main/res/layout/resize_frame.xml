@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/boxResize"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -11,7 +11,7 @@
         style="@style/KeyText.Bold"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_gravity="center"
+        android:layout_centerVertical="true"
         android:paddingStart="100dp"
         android:paddingEnd="100dp"
         android:gravity="center"
@@ -23,7 +23,7 @@
         android:id="@+id/knobLeft"
         android:layout_width="44dp"
         android:layout_height="44dp"
-        android:layout_gravity="start|center_vertical"
+        android:layout_centerVertical="true"
         android:layout_marginStart="46dp"
         android:layout_marginEnd="46dp"
         android:padding="11dp"
@@ -35,7 +35,8 @@
         android:id="@+id/knobRight"
         android:layout_width="44dp"
         android:layout_height="44dp"
-        android:layout_gravity="end|center_vertical"
+        android:layout_alignParentEnd="true"
+        android:layout_centerVertical="true"
         android:layout_marginStart="46dp"
         android:layout_marginEnd="46dp"
         android:padding="11dp"
@@ -47,10 +48,10 @@
         android:id="@+id/knobTop"
         android:layout_width="44dp"
         android:layout_height="44dp"
-        android:layout_gravity="top|center_horizontal"
+        android:layout_centerHorizontal="true"
         android:layout_marginTop="6dp"
         android:padding="11dp"
         android:src="@drawable/ic_move_vertical"
         android:background="@drawable/bg_circle"
         android:contentDescription="Drag to change the height" />
-</FrameLayout>
+</RelativeLayout>

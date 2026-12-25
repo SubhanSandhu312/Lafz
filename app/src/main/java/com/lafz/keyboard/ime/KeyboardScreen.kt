@@ -4,8 +4,8 @@ import android.content.Context
 import android.view.ContextThemeWrapper
 import android.view.LayoutInflater
 import android.view.View
-import android.widget.FrameLayout
 import android.widget.LinearLayout
+import android.widget.RelativeLayout
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.lafz.keyboard.Graph
@@ -33,8 +33,8 @@ class KeyboardScreen(context: Context, private val graph: Graph, private val c: 
 
     private val backdrop: BackdropView = view.findViewById(R.id.backdrop)
     private val boxKeyboard: LinearLayout = view.findViewById(R.id.boxKeyboard)
-    private val boxBody: FrameLayout = view.findViewById(R.id.boxBody)
-    private val boxPanel: FrameLayout = view.findViewById(R.id.boxPanel)
+    private val boxBody: RelativeLayout = view.findViewById(R.id.boxBody)
+    private val boxPanel: RelativeLayout = view.findViewById(R.id.boxPanel)
     private val boxResize: View = view.findViewById(R.id.boxResize)
     private val keyGrid: KeyGridView = view.findViewById(R.id.keyGrid)
     private val toolBar = KeyboardToolBar(view.findViewById(R.id.boxTool), graph, c)

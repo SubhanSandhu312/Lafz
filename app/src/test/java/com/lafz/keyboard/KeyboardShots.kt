@@ -22,6 +22,7 @@ class KeyboardShots : Shots() {
     @Test fun chai() = keyboard("k10_chai", theme = "chai")
     @Test fun voice() = keyboard("k11_voice") { it.panel = Panel.Voice }
     @Test fun languages() = keyboard("k12_languages", theme = "jasmine") { it.panel = Panel.Languages }
+    @Test fun clipboard() = keyboard("k34_clipboard") { it.panel = Panel.Clipboard }
     @Test fun emoji() = keyboard("k13_emoji") { it.panel = Panel.Emoji }
     @Test fun password() = keyboard("k14_password", theme = "ink", password = true)
     @Test fun scam() = keyboard("k15_scam") { it.copied("You won a prize! Send your OTP") }

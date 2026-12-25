@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- A working picture of the keyboard, drawn by the same views as the real one. -->
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/boxPreview"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
@@ -9,14 +9,23 @@
     <com.lafz.keyboard.ui.theme.BackdropView
         android:id="@+id/backdrop"
         android:layout_width="match_parent"
-        android:layout_height="match_parent" />
+        android:layout_height="match_parent"
+        android:layout_alignTop="@+id/boxKeys"
+        android:layout_alignBottom="@+id/boxKeys" />
 
-    <com.lafz.keyboard.ime.KeyGridView
-        android:id="@+id/keyGrid"
+    <LinearLayout
+        android:id="@+id/boxKeys"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="10dp"
-        android:layout_marginBottom="4dp"
-        android:paddingStart="3dp"
-        android:paddingEnd="3dp" />
-</FrameLayout>
+        android:orientation="vertical"
+        android:paddingTop="10dp"
+        android:paddingBottom="4dp">
+
+        <com.lafz.keyboard.ime.KeyGridView
+            android:id="@+id/keyGrid"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingStart="3dp"
+            android:paddingEnd="3dp" />
+    </LinearLayout>
+</RelativeLayout>

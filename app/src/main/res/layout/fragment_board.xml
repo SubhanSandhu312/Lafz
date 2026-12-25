@@ -42,22 +42,31 @@
             android:text="Save" />
     </LinearLayout>
 
-    <FrameLayout
+    <RelativeLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content">
 
         <com.lafz.keyboard.ui.theme.BackdropView
             android:id="@+id/backdrop"
             android:layout_width="match_parent"
-            android:layout_height="match_parent" />
+            android:layout_height="match_parent"
+            android:layout_alignTop="@+id/boxArranger"
+            android:layout_alignBottom="@+id/boxArranger" />
 
-        <com.lafz.keyboard.ime.KeyArrangerView
-            android:id="@+id/arranger"
+        <LinearLayout
+            android:id="@+id/boxArranger"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:layout_marginBottom="4dp" />
-    </FrameLayout>
+            android:orientation="vertical"
+            android:paddingTop="8dp"
+            android:paddingBottom="4dp">
+
+            <com.lafz.keyboard.ime.KeyArrangerView
+                android:id="@+id/arranger"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
+        </LinearLayout>
+    </RelativeLayout>
 
     <androidx.core.widget.NestedScrollView
         android:layout_width="match_parent"
