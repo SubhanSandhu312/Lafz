@@ -132,6 +132,7 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         status = KeyboardStatus.of(this)
+        lifecycleScope.launch { graph.account.catchUp() }
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {

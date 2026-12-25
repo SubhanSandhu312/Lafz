@@ -34,6 +34,7 @@ class Account(
     private val boards: Boards,
     base: String = BuildConfig.SERVER_URL,
     private val transport: Transport = HttpTransport,
+    private val clock: () -> Long = System::currentTimeMillis,
 ) {
     private val base = base.trimEnd('/')
 
@@ -91,6 +92,7 @@ class Account(
     /** Tells the server that the app was opened, or that the name or look changed. Being offline is fine. */
     suspend fun report(opened: Boolean = false) {
         if (_user.value == null) return
+        tried = clock()
         try {
             val user = call("me", JSONObject().put("opened", opened).put("name", settings.now.name.trim()).put("boardAt", boards.state.value.at).about()).getJSONObject("user")
             _user.value?.let { keep(token, it.copy(name = user.getString("name"))) }
@@ -99,6 +101,16 @@ class Account(
         } catch (_: AccountException) {
         }
     }
+
+    /**
+     * Runs whenever the keyboard or the app comes up. Android keeps both alive for days, so a keyboard that was saved
+     * without internet is sent again here, and a change made on another phone arrives.
+     */
+    suspend fun catchUp() {
+        val waited = clock() - tried
+        if (waited > 6 * HOUR || boards.state.value.at != synced && waited > HOUR / 12) report()
+    }
+    private var tried = 0L
 
     @OptIn(FlowPreview::class)
     fun follow(scope: CoroutineScope) {
@@ -160,5 +172,8 @@ class Account(
         User(saved.getString("name"), saved.getString("email"))
     }.getOrNull().takeIf { available }
 
-    companion object { const val KEY = "account" }
+    companion object {
+        const val KEY = "account"
+        private const val HOUR = 3_600_000L
+    }
 }

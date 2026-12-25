@@ -119,6 +119,26 @@ class AccountTest {
         assertEquals("You have used today's AI help.", (failure { client.ask("s", "u") } as AiException).message)
     }
 
+    @Test fun aKeyboardSavedWithoutInternetIsSentLater() = runBlocking {
+        val boards = app.graph.boards
+        boards.clear(); boards.owner = null
+        var now = 1_800_000_000_000L
+        val a = Account(settings, boards, "https://lafz.test/", { url, _, body, _ -> sent += Triple(url, "", JSONObject(body)); answer(url) }) { now }
+        a.logIn("h@example.com", "a long password")
+        boards.use(com.lafz.keyboard.ime.Board().swap("q", "p"))
+        answer = { throw java.io.IOException("offline") }
+        a.report(); sent.clear()
+        answer = { url -> if (url.endsWith("/board")) 200 to """{"ok":true}""" else 200 to """{"user":{"name":"Hania","email":"h@example.com","look":"","boardAt":0}}""" }
+        a.catchUp()
+        assertTrue("not at every key press", sent.isEmpty())
+        now += 6 * 60_000; a.catchUp()
+        assertEquals("https://lafz.test/api/board", sent.last().first)
+        val calls = sent.size
+        now += 6 * 60_000; a.catchUp()
+        assertEquals("sent once is enough", calls, sent.size)
+        boards.clear()
+    }
+
     @Test fun theArrangedKeyboardComesBackWithTheAccount() = runBlocking {
         val boards = app.graph.boards
         boards.clear(); boards.owner = null

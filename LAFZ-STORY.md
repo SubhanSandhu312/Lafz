@@ -1038,6 +1038,23 @@ use the sliders, undo, save. Every save becomes a version with a small drawing, 
 **It follows the email.** The app sends the arrangement with the time it was made, and the server keeps the newest. A saved
 arrangement that is damaged cannot break typing, because every number is brought back into its range when it is read.
 
+The first version tried to send a saved keyboard once, and again only when a brand new window of the app opened. On the real phone
+that hardly ever happens: Android keeps the old window for days. So now it also tries again whenever the keyboard comes up:
+
+`app/src/main/java/com/lafz/keyboard/data/Account.kt`
+
+```kotlin
+/**
+ * Runs whenever the keyboard or the app comes up. Android keeps both alive for days, so a keyboard that was saved
+ * without internet is sent again here, and a change made on another phone arrives.
+ */
+suspend fun catchUp() {
+    val waited = clock() - tried
+    if (waited > 6 * HOUR || boards.state.value.at != synced && waited > HOUR / 12) report()
+}
+```
+
+
 ## 19. Improvement 9: copying the keyboard you had before
 
 **The wish:** copy the layout of the keyboard used before.
@@ -1345,7 +1362,7 @@ same key as the app on the phone, so nobody else can push an update.
 2. Add the new version at the top of `versions.json`. The `code` must be higher than before:
 
    ```json
-   { "code": 4, "name": "1.3", "date": "2027-01-10", "notes": ["What is new, in words a user understands"] }
+   { "code": 5, "name": "1.3", "date": "2027-01-10", "notes": ["What is new, in words a user understands"] }
    ```
 3. Run one command in the project folder:
 
@@ -1377,6 +1394,7 @@ release and updates the website. If anything is wrong it stops before publishing
 | Exported look pictures showed the look before | Photographed too early | Every picture is taken twice, and the script refuses duplicates |
 | The same keyboard counted as changed after saving | Swaps stored in a different order | Swaps are always sorted the same way |
 | A quick drag in the editor swapped the wrong keys | The key was taken from where the movement was noticed, not where the finger went down | The first touch is remembered |
+| A keyboard saved without internet stayed on the phone | It was only sent again by a new window of the app | It is sent again when the keyboard opens (version 1.2.1) |
 | Database not reachable from the PC | The DNS server refused the lookup | Another DNS server for development |
 | Slow online server | It stood in the USA, the database in India | Moved to Mumbai |
 

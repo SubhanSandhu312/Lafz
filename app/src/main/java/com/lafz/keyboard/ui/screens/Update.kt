@@ -78,7 +78,7 @@ fun UpdateScreen(graph: Graph, nav: Nav, start: Boolean) {
             MainButton(if (s.file != null) "Install" else "Download and install$size", Modifier.fillMaxWidth(), Lucide.Download) { get() }
         }
         s.error?.let { Note(it, ink.danger) }
-        if (s.file != null && !updates.mayInstall) Note("Android asks once whether Lafz may install its updates. Turn on “Allow from this source”, come back and tap Install.")
+        if (s.file != null && !updates.mayInstall) Note("Android asks once whether Lafz may install its updates. Turn on the switch there, come back and tap Install.")
         else Lead("Android shows its own question before it installs anything.")
     }
 }

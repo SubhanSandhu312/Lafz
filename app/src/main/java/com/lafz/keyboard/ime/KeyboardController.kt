@@ -202,6 +202,7 @@ class KeyboardController(private val graph: Graph, private val editor: Editor, p
     /** At most one question above the keys, and only when the keyboard opens: never in the middle of a sentence. */
     private fun askSomething() {
         val boards = graph.boards
+        scope.launch { graph.account.catchUp() }
         scope.launch {
             withContext(Dispatchers.Default) { boards.look() }
             if (banner == null && !typing && boards.mayAsk) {

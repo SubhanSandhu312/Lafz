@@ -1,5 +1,13 @@
 [
   {
+    "code": 4,
+    "name": "1.2.1",
+    "date": "2026-12-25",
+    "notes": [
+      "A keyboard you saved without internet now reaches your account as soon as you are back online."
+    ]
+  },
+  {
     "code": 3,
     "name": "1.2",
     "date": "2026-12-25",
