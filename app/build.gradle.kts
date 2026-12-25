@@ -12,9 +12,10 @@ val secrets = Properties().apply {
     if (file.exists()) file.inputStream().use { load(it) }
 }
 // The first entry of versions.json is the version being built. The website and the release script read the same file.
+// Gradle remembers this set-up between builds. Reading through `providers` makes it notice a new version.
 // -Pas=1.1 builds today's code as an older version, to see how a phone asks about the update.
 @Suppress("UNCHECKED_CAST")
-val newest = (groovy.json.JsonSlurper().parse(rootProject.file("versions.json")) as List<Map<String, Any>>).let { all -> all.find { it["name"] == findProperty("as") } ?: all.first() }
+val newest = (groovy.json.JsonSlurper().parseText(providers.fileContents(rootProject.layout.projectDirectory.file("versions.json")).asText.get()) as List<Map<String, Any>>).let { all -> all.find { it["name"] == findProperty("as") } ?: all.first() }
 fun secret(name: String, default: String = "") = "\"${secrets.getProperty(name, default).trim()}\""
 
 android {

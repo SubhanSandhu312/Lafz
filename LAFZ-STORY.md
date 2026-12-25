@@ -76,10 +76,6 @@ val secrets = Properties().apply {
     val file = rootProject.file("local.properties")
     if (file.exists()) file.inputStream().use { load(it) }
 }
-// The first entry of versions.json is the version being built. The website and the release script read the same file.
-// -Pas=1.1 builds today's code as an older version, to see how a phone asks about the update.
-@Suppress("UNCHECKED_CAST")
-val newest = (groovy.json.JsonSlurper().parse(rootProject.file("versions.json")) as List<Map<String, Any>>).let { all -> all.find { it["name"] == findProperty("as") } ?: all.first() }
 ```
 
 
@@ -1395,6 +1391,7 @@ release and updates the website. If anything is wrong it stops before publishing
 | The same keyboard counted as changed after saving | Swaps stored in a different order | Swaps are always sorted the same way |
 | A quick drag in the editor swapped the wrong keys | The key was taken from where the movement was noticed, not where the finger went down | The first touch is remembered |
 | A keyboard saved without internet stayed on the phone | It was only sent again by a new window of the app | It is sent again when the keyboard opens (version 1.2.1) |
+| The release script stopped: the app still carried the old version | Gradle remembers its set-up and did not see that `versions.json` had changed | The file is read through `providers`, which Gradle watches |
 | Database not reachable from the PC | The DNS server refused the lookup | Another DNS server for development |
 | Slow online server | It stood in the USA, the database in India | Moved to Mumbai |
 
