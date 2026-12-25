@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A small line and a text below it: a font, a template or an answer of the AI. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="6dp"
+    android:background="@drawable/bg_key_12"
+    android:foreground="?attr/selectableItemBackground">
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:orientation="vertical"
+        android:paddingStart="14dp"
+        android:paddingTop="8dp"
+        android:paddingEnd="14dp"
+        android:paddingBottom="9dp">
+
+        <TextView
+            android:id="@+id/tvTop"
+            style="@style/KeyText.Bold"
+            android:textSize="12sp" />
+
+        <TextView
+            android:id="@+id/tvText"
+            style="@style/KeyText"
+            android:layout_width="match_parent"
+            android:layout_marginTop="2dp"
+            android:fontFamily="?attr/fontBody"
+            android:textSize="16sp"
+            android:maxLines="2" />
+    </LinearLayout>
+
+    <ImageButton
+        android:id="@+id/btnListen"
+        style="@style/StripIcon"
+        android:src="@drawable/ic_volume_2"
+        android:padding="12.5dp"
+        android:contentDescription="Read aloud" />
+</LinearLayout>

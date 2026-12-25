@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/sheet"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:divider="@drawable/gap_18"
+        android:showDividers="middle"
+        android:paddingStart="20dp"
+        android:paddingEnd="20dp"
+        android:paddingBottom="20dp">
+
+        <com.google.android.material.bottomsheet.BottomSheetDragHandleView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+
+        <TextView
+            style="@style/Text.Heading"
+            android:text="Add from code"
+            android:accessibilityHeading="true" />
+
+        <EditText
+            android:id="@+id/etCode"
+            style="@style/Field"
+            android:minHeight="110dp"
+            android:hint="Paste the message your friend sent" />
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rvTemplates"
+            style="@style/PlainList" />
+
+        <include layout="@layout/view_note" />
+
+        <Button
+            android:id="@+id/btnInstall"
+            style="@style/MainButton" />
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@color/bg">
+
+    <include layout="@layout/page_header" />
+
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:scrollbars="none">
+
+        <LinearLayout style="@style/PageColumn">
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/rvToggles"
+                style="@style/CardList" />
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/rvBoard"
+                style="@style/CardList" />
+
+            <TextView
+                style="@style/Text.Heading"
+                android:text="Helpful warnings"
+                android:accessibilityHeading="true" />
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/rvWarnings"
+                style="@style/CardList" />
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+</LinearLayout>

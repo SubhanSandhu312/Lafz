@@ -1,41 +1,16 @@
 package com.lafz.keyboard.ime
 
+import android.annotation.SuppressLint
+import android.content.res.ColorStateList
+import android.graphics.drawable.GradientDrawable
 import android.view.MotionEvent
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxScope
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.ExperimentalComposeUiApi
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.input.pointer.pointerInteropFilter
-import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import com.composables.icons.lucide.Lucide
-import com.composables.icons.lucide.MoveHorizontal
-import com.composables.icons.lucide.MoveVertical
-import com.lafz.keyboard.ui.theme.LocalBodyFont
-import com.lafz.keyboard.ui.theme.LocalSkin
+import android.view.View
+import android.widget.ImageView
+import android.widget.TextView
+import com.lafz.keyboard.R
+import com.lafz.keyboard.ui.dp
+import com.lafz.keyboard.ui.theme.Skin
+import com.lafz.keyboard.ui.theme.alpha
 import kotlin.math.roundToInt
 
 /** Key height compared with normal, and free space on each side in dp. */
@@ -48,55 +23,54 @@ data class KeyboardSize(val scale: Float = 1f, val left: Int = 0, val right: Int
     companion object { val SCALES = 0.75f..1.4f }
 }
 
-/** Covers the real keys while they are resized, so every drag shows the result at once. */
-@Composable
-fun ResizeFrame(size: KeyboardSize, normal: Dp, modifier: Modifier, onChange: (KeyboardSize) -> Unit, onDone: () -> Unit) {
-    val skin = LocalSkin.current
-    val screen = LocalConfiguration.current.screenWidthDp
-    val px = LocalDensity.current.density
-    Box(
-        modifier.background(skin.bg.copy(alpha = 0.6f)).border(2.dp, skin.accent, RoundedCornerShape(12.dp))
-            // Only being here keeps touches off the keys. Consuming them would cancel the knobs mid-drag.
-            .pointerInput(Unit) { awaitPointerEventScope { while (true) awaitPointerEvent() } },
-    ) {
-        Text(
-            "Drag the arrows", Modifier.align(Alignment.Center).padding(horizontal = 100.dp), color = skin.text,
-            fontSize = 15.sp, lineHeight = 22.sp, fontWeight = FontWeight(600), fontFamily = LocalBodyFont.current, textAlign = TextAlign.Center,
-        )
-        Handle("Drag to change the width from the left", size, Alignment.CenterStart, onDone) { from, dx, _ -> onChange(from.fromLeft((dx / px).roundToInt(), screen)) }
-        Handle("Drag to change the width from the right", size, Alignment.CenterEnd, onDone) { from, dx, _ -> onChange(from.fromRight((-dx / px).roundToInt(), screen)) }
-        Handle("Drag to change the height", size, Alignment.TopCenter, onDone) { from, _, dy -> onChange(from.taller(-dy / px / normal.value)) }
-    }
-}
+/** Works layout/resize_frame.xml. It covers the real keys while they are resized, so every drag shows the result at once. */
+class ResizeFrame(private val view: View, private val onChange: (KeyboardSize) -> Unit, private val onDone: () -> Unit) {
+    private val knobLeft: ImageView = view.findViewById(R.id.knobLeft)
+    private val knobRight: ImageView = view.findViewById(R.id.knobRight)
+    private val knobTop: ImageView = view.findViewById(R.id.knobTop)
 
-@OptIn(ExperimentalComposeUiApi::class)
-@Composable
-private fun BoxScope.Handle(label: String, size: KeyboardSize, side: Alignment, onDone: () -> Unit, onDrag: (KeyboardSize, Float, Float) -> Unit) {
-    val skin = LocalSkin.current
-    val now by rememberUpdatedState(size)
-    val drag by rememberUpdatedState(onDrag)
-    val done by rememberUpdatedState(onDone)
-    var from by remember { mutableStateOf(size) }
-    var x by remember { mutableStateOf(0f) }
-    var y by remember { mutableStateOf(0f) }
-    val top = side == Alignment.TopCenter
-    Box(
-        // Phones use the outer edge for the back swipe, so the side knobs stay clear of it.
-        Modifier.align(side).padding(horizontal = if (top) 0.dp else 40.dp).size(56.dp)
-            .semantics { contentDescription = label }
-            // The keyboard moves under the finger while it grows, so only screen coordinates stay steady.
-            .pointerInteropFilter { e ->
-                when (e.actionMasked) {
-                    MotionEvent.ACTION_DOWN -> { from = now; x = e.rawX; y = e.rawY }
-                    MotionEvent.ACTION_MOVE -> drag(from, e.rawX - x, e.rawY - y)
-                    MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> done()
-                }
-                true
-            },
-        contentAlignment = Alignment.Center,
-    ) {
-        Box(Modifier.size(44.dp).background(skin.accent, CircleShape), contentAlignment = Alignment.Center) {
-            Icon(if (top) Lucide.MoveVertical else Lucide.MoveHorizontal, null, Modifier.size(22.dp), skin.onAccent)
+    private var size = KeyboardSize()
+    /** Height of all key rows at normal size, in dp. */
+    private var normal = 1f
+
+    init {
+        val screen = view.resources.configuration.screenWidthDp
+        val density = view.resources.displayMetrics.density
+        onDrag(knobLeft) { from, x, _ -> from.fromLeft((x / density).roundToInt(), screen) }
+        onDrag(knobRight) { from, x, _ -> from.fromRight((-x / density).roundToInt(), screen) }
+        onDrag(knobTop) { from, _, y -> from.taller(-y / density / normal) }
+    }
+
+    fun show(skin: Skin, size: KeyboardSize, normal: Float) {
+        this.size = size
+        this.normal = normal
+        val frame = GradientDrawable()
+        frame.setColor(skin.bg.alpha(0.6f))
+        frame.setStroke(2.dp, skin.accent)
+        frame.cornerRadius = 12.dp.toFloat()
+        view.background = frame
+        val tvResize: TextView = view.findViewById(R.id.tvResize)
+        tvResize.setTextColor(skin.text)
+        for (knob in listOf(knobLeft, knobRight, knobTop)) {
+            knob.backgroundTintList = ColorStateList.valueOf(skin.accent)
+            knob.setColorFilter(skin.onAccent)
+        }
+    }
+
+    /** [change] turns the way of the finger into a new size. */
+    @SuppressLint("ClickableViewAccessibility")
+    private fun onDrag(knob: View, change: (KeyboardSize, Float, Float) -> KeyboardSize) {
+        var from = size
+        var startX = 0f
+        var startY = 0f
+        knob.setOnTouchListener { _, event ->
+            // The keyboard moves under the finger while it grows, so only places on the screen (rawX, rawY) stay steady.
+            when (event.actionMasked) {
+                MotionEvent.ACTION_DOWN -> { from = size; startX = event.rawX; startY = event.rawY }
+                MotionEvent.ACTION_MOVE -> onChange(change(from, event.rawX - startX, event.rawY - startY))
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> onDone()
+            }
+            true
         }
     }
 }

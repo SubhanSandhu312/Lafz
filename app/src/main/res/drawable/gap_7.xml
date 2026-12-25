@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Empty space between the views of a LinearLayout. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <size
+        android:width="7dp"
+        android:height="7dp" />
+</shape>

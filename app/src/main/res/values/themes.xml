@@ -1,15 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.Lafz" parent="android:Theme.Material.Light.NoActionBar">
+    <style name="Theme.Lafz" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/teal</item>
+        <item name="colorOnPrimary">@color/on_teal</item>
+        <item name="colorSurface">@color/surface</item>
+        <item name="colorSurfaceContainerHigh">@color/surface</item>
+        <item name="colorSurfaceContainerHighest">@color/sunken</item>
+        <item name="colorOnSurface">@color/text</item>
+        <item name="colorOnSurfaceVariant">@color/soft</item>
+        <item name="colorOutline">@color/soft</item>
+        <item name="colorError">@color/danger</item>
+        <item name="elevationOverlayEnabled">false</item>
+        <item name="materialAlertDialogTheme">@style/Question</item>
+        <item name="android:textColor">@color/text</item>
+        <item name="android:colorBackground">@color/bg</item>
         <item name="android:windowBackground">@color/navy</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="fontDisplay">@font/display_bold</item>
+        <item name="fontTitle">@font/display_semi</item>
+        <item name="fontBody">@font/body_regular</item>
+        <item name="fontMedium">@font/body_medium</item>
+        <item name="fontBold">@font/body_semi</item>
+        <item name="fontHeavy">@font/body_bold</item>
     </style>
-    <style name="Theme.Lafz.Sheet" parent="android:Theme.Material.Light.NoActionBar">
+
+    <!-- The switch "Easy-to-read font" uses this one. -->
+    <style name="Theme.Lafz.Easy">
+        <item name="fontDisplay">@font/easy_bold</item>
+        <item name="fontTitle">@font/easy_semi</item>
+        <item name="fontBody">@font/easy_regular</item>
+        <item name="fontMedium">@font/easy_medium</item>
+        <item name="fontBold">@font/easy_semi</item>
+        <item name="fontHeavy">@font/easy_bold</item>
+    </style>
+
+    <!-- The sheet that opens over other apps. -->
+    <style name="Theme.Lafz.Sheet">
         <item name="android:windowIsTranslucent">true</item>
         <item name="android:windowBackground">@android:color/transparent</item>
         <item name="android:backgroundDimEnabled">false</item>
         <item name="android:windowAnimationStyle">@null</item>
-        <item name="android:statusBarColor">@android:color/transparent</item>
-        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
+    <style name="Theme.Lafz.Sheet.Easy">
+        <item name="fontDisplay">@font/easy_bold</item>
+        <item name="fontTitle">@font/easy_semi</item>
+        <item name="fontBody">@font/easy_regular</item>
+        <item name="fontMedium">@font/easy_medium</item>
+        <item name="fontBold">@font/easy_semi</item>
+        <item name="fontHeavy">@font/easy_bold</item>
     </style>
 </resources>

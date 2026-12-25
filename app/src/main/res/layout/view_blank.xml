@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What a page shows while it has nothing to show. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/boxBlank"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:gravity="center_horizontal"
+    android:divider="@drawable/gap_12"
+    android:showDividers="middle"
+    android:paddingTop="36dp"
+    android:paddingBottom="36dp">
+
+    <ImageView
+        android:id="@+id/imgBlank"
+        style="@style/Tile"
+        android:layout_width="56dp"
+        android:layout_height="56dp"
+        android:padding="14dp" />
+
+    <TextView
+        android:id="@+id/tvBlank"
+        style="@style/Text.Lead"
+        android:maxWidth="280dp"
+        android:gravity="center" />
+</LinearLayout>

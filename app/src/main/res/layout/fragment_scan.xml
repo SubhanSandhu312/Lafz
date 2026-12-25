@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@color/bg">
+
+    <include layout="@layout/page_header" />
+
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <LinearLayout style="@style/PageColumn">
+
+            <include layout="@layout/view_blank" />
+
+            <ImageView
+                android:id="@+id/imgPicture"
+                android:layout_width="match_parent"
+                android:layout_height="260dp"
+                android:background="@drawable/bg_card"
+                android:scaleType="centerCrop"
+                android:contentDescription="Your picture"
+                android:visibility="gone" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:divider="@drawable/gap_10"
+                android:showDividers="middle">
+
+                <Button
+                    android:id="@+id/btnChoose"
+                    style="@style/MainButton"
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:text="Choose picture"
+                    app:icon="@drawable/ic_image" />
+
+                <Button
+                    android:id="@+id/btnCamera"
+                    style="@style/SoftButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="54dp"
+                    android:text="Camera"
+                    app:icon="@drawable/ic_camera" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/tvReading"
+                style="@style/Text.Lead"
+                android:text="Reading the picture…" />
+
+            <include
+                android:id="@+id/noteRead"
+                layout="@layout/view_note" />
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/rvText"
+                style="@style/PlainList" />
+
+            <LinearLayout
+                android:id="@+id/boxNext"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:divider="@drawable/gap_8"
+                android:showDividers="middle">
+
+                <Button
+                    android:id="@+id/btnReply"
+                    style="@style/SoftButton"
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:paddingStart="4dp"
+                    android:paddingEnd="4dp"
+                    android:text="Reply" />
+
+                <Button
+                    android:id="@+id/btnSummarise"
+                    style="@style/SoftButton"
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:paddingStart="4dp"
+                    android:paddingEnd="4dp"
+                    android:text="Summarise" />
+
+                <Button
+                    android:id="@+id/btnExplain"
+                    style="@style/SoftButton"
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:paddingStart="4dp"
+                    android:paddingEnd="4dp"
+                    android:text="Explain" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/tvWriting"
+                style="@style/Text.Lead"
+                android:text="Writing…" />
+
+            <include
+                android:id="@+id/noteNext"
+                layout="@layout/view_note" />
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/rvAnswers"
+                style="@style/PlainList" />
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+</LinearLayout>

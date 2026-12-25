@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One word on a key, for example a language. -->
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    style="@style/KeyText"
+    android:layout_width="match_parent"
+    android:layout_height="48dp"
+    android:layout_marginStart="3dp"
+    android:layout_marginTop="3dp"
+    android:layout_marginEnd="3dp"
+    android:layout_marginBottom="3dp"
+    android:gravity="center"
+    android:background="@drawable/bg_key_12"
+    android:foreground="?attr/selectableItemBackground" />

@@ -1,169 +1,96 @@
 package com.lafz.keyboard
 
-import com.lafz.keyboard.service.BubbleService
-import com.lafz.keyboard.engine.SensitiveGuard
-import android.os.Build
 import android.Manifest
 import android.content.ClipDescription
 import android.content.ClipboardManager
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
-import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
+import android.view.View
+import android.view.animation.AnimationUtils
+import android.widget.ImageButton
+import android.widget.TextView
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.slideInVertically
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Text
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.unit.dp
-import com.composables.icons.lucide.Lucide
-import com.composables.icons.lucide.X
+import androidx.appcompat.app.AppCompatActivity
+import androidx.recyclerview.widget.RecyclerView
 import com.lafz.keyboard.ai.WritingContext
 import com.lafz.keyboard.engine.AppMode
 import com.lafz.keyboard.engine.ScamGuard
+import com.lafz.keyboard.engine.SensitiveGuard
+import com.lafz.keyboard.service.BubbleService
 import com.lafz.keyboard.service.PendingReply
 import com.lafz.keyboard.service.ReplyListener
 import com.lafz.keyboard.service.Speaker
 import com.lafz.keyboard.service.Voice
 import com.lafz.keyboard.ui.Answer
-import com.lafz.keyboard.ui.Heading
-import com.lafz.keyboard.ui.IconBtn
-import com.lafz.keyboard.ui.Lead
-import com.lafz.keyboard.ui.Note
+import com.lafz.keyboard.ui.AnswerAdapter
+import com.lafz.keyboard.ui.Working
 import com.lafz.keyboard.ui.copy
-import com.lafz.keyboard.ui.rememberWorking
-import com.lafz.keyboard.ui.screens.StudioContent
+import com.lafz.keyboard.ui.padForBars
+import com.lafz.keyboard.ui.screens.Studio
 import com.lafz.keyboard.ui.screens.loadImage
-import com.lafz.keyboard.ui.theme.LafzTheme
-import com.lafz.keyboard.ui.theme.SmartText
-import com.lafz.keyboard.ui.theme.ink
+import com.lafz.keyboard.ui.showIf
+import com.lafz.keyboard.ui.showNote
+import com.lafz.keyboard.ui.showSmart
 
-/** What the sheet was opened with. */
-private sealed interface Job {
-    data class Text(val text: String, val canReplace: Boolean) : Job
-    data class Picture(val uri: Uri) : Job
-    data class Reply(val pending: PendingReply) : Job
-    data object Clipboard : Job
-}
-
-/** The assistant as a sheet over any app: selected text, shared text or pictures, the bubble, and chat replies. */
-class AssistActivity : ComponentActivity() {
-    private var job by mutableStateOf<Job>(Job.Clipboard)
-    private var focused by mutableStateOf(false)
+/**
+ * The assistant as a sheet over any app. Other apps open it with an Intent: selected text, shared text or a shared picture.
+ * The bubble opens it for the clipboard, and a notification opens it to answer a chat.
+ */
+class AssistActivity : AppCompatActivity() {
     private val speaker by lazy { Speaker(this) }
     private val voice by lazy { Voice(this) }
     private val askMic = registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
 
+    private lateinit var studio: Studio
+    private lateinit var boxStudio: View
+    private lateinit var boxNote: View
+    private lateinit var tvBusy: TextView
+
+    /** The selected text can be replaced in the app it came from. */
+    private var canReplace = false
+    private var readsClipboard = false
+
+    private val reading by lazy { Working<String>(graph) { showReading() } }
+    private val replying by lazy { Working<List<String>>(graph) { showReplies() } }
+    private var pending: PendingReply? = null
+
     override fun onCreate(savedInstanceState: Bundle?) {
+        if (graph.settings.now.dyslexiaFont) setTheme(R.style.Theme_Lafz_Sheet_Easy)
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        job = read(intent)
-        setContent {
-            val prefs by graph.settings.prefs.collectAsState()
-            LafzTheme(easyFont = prefs.dyslexiaFont) {
-                var shown by remember { mutableStateOf(false) }
-                LaunchedEffect(Unit) { shown = true }
-                Box(Modifier.fillMaxSize()) {
-                    AnimatedVisibility(shown, enter = fadeIn(tween(200))) {
-                        Box(Modifier.fillMaxSize().background(Color(0x8A04101F)).clickable(remember { MutableInteractionSource() }, null, onClickLabel = "Close") { finish() })
-                    }
-                    AnimatedVisibility(shown, Modifier.align(Alignment.BottomCenter), enter = slideInVertically(tween(300)) { it }) {
-                        Column(Modifier.statusBarsPadding().padding(top = 40.dp).fillMaxWidth().heightIn(max = 720.dp).clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)).background(ink.bg).imePadding().navigationBarsPadding()) {
-                            Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 8.dp, top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                                Heading(if (job is Job.Reply) "Reply to ${(job as Job.Reply).pending.sender}" else "Lafz", Modifier.weight(1f))
-                                IconBtn(Lucide.X, "Close", ::finish)
-                            }
-                            Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 20.dp), Arrangement.spacedBy(14.dp)) {
-                                key(job) { Body(job) }
-                            }
-                        }
-                    }
-                }
-            }
-        }
+        setContentView(R.layout.activity_assist)
+
+        val root: View = findViewById(R.id.root)
+        val vDim: View = findViewById(R.id.vDim)
+        val sheet: View = findViewById(R.id.sheet)
+        val btnClose: ImageButton = findViewById(R.id.btnClose)
+        boxStudio = findViewById(R.id.studio)
+        boxNote = findViewById(R.id.boxNote)
+        tvBusy = findViewById(R.id.tvBusy)
+        root.padForBars(top = true, bottom = false)
+        sheet.padForBars(top = false, bottom = true)
+        vDim.setOnClickListener { finish() }
+        btnClose.setOnClickListener { finish() }
+        vDim.startAnimation(AnimationUtils.loadAnimation(this, R.anim.fade_in))
+        sheet.startAnimation(AnimationUtils.loadAnimation(this, R.anim.sheet_in))
+
+        studio = Studio(boxStudio, graph, speaker::say, voice, { askMic.launch(Manifest.permission.RECORD_AUDIO) }, ::use)
+        open(intent)
     }
 
-    @androidx.compose.runtime.Composable
-    private fun Body(job: Job) {
-        when (job) {
-            is Job.Text -> Studio(job.text, if (job.canReplace) ::giveBack else null)
-            is Job.Clipboard -> {
-                // Android only lets a focused window read the clipboard.
-                val copied = remember(focused) { if (focused) readClipboard() else "" }
-                val scam = remember(copied) { ScamGuard.check(copied) }
-                if (scam.level != ScamGuard.Level.Safe) Note("What you copied looks risky: ${scam.reasons.first().lowercase()}.", ink.danger)
-                key(copied) { Studio(copied, null) }
-            }
-            is Job.Picture -> {
-                val work = rememberWorking<String>(graph)
-                LaunchedEffect(job.uri) {
-                    val image = loadImage(this@AssistActivity, job.uri)
-                    if (image == null) work.error = "That picture could not be opened." else work.start("") { graph.ai.readImage(image.second) }
-                }
-                if (work.busy) Lead("Reading the picture…")
-                work.error?.let { Note(it, ink.danger) }
-                work.value?.let { if (it.isBlank()) Note("No readable text in this picture.") else Studio(it, null) }
-            }
-            is Job.Reply -> {
-                val work = rememberWorking<List<String>>(graph)
-                val person = remember { graph.contactFor(job.pending.pkg) }
-                LaunchedEffect(Unit) { work.start(job.pending.text) { graph.ai.replies(job.pending.text, WritingContext(AppMode.Chat, person)) } }
-                SmartText(job.pending.text, color = ink.soft)
-                if (work.busy) Lead("Thinking of replies…")
-                work.error?.let { Note(it, ink.danger) }
-                work.value?.forEach { reply ->
-                    Answer(reply, null, speaker::say, use = {
-                        if (job.pending.send(this, reply)) {
-                            graph.store.record("Reply", "", reply, "Notification")
-                            ReplyListener.clear(this)
-                        } else copy(this, reply)
-                        finish()
-                    })
-                }
-                if (work.value != null) Text("“Use this” sends the reply straight away.", color = ink.soft)
-            }
-        }
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        open(intent)
+        if (readsClipboard && hasWindowFocus()) showClipboard()
     }
 
-    @androidx.compose.runtime.Composable
-    private fun Studio(text: String, use: ((String) -> Unit)?) = StudioContent(graph, text, speaker::say, voice, { askMic.launch(Manifest.permission.RECORD_AUDIO) }, use ?: { copy(this, it); finish() })
-
-    private fun readClipboard(): String {
-        val clip = getSystemService(ClipboardManager::class.java).primaryClip?.takeIf { it.itemCount > 0 } ?: return ""
-        val marked = Build.VERSION.SDK_INT >= 33 && clip.description.extras?.getBoolean(ClipDescription.EXTRA_IS_SENSITIVE) == true
-        return clip.getItemAt(0).text?.toString()?.takeUnless { marked || SensitiveGuard.isSecret(it) }.orEmpty()
+    /** Android only lets a window with the focus read the clipboard. */
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus && readsClipboard) showClipboard()
     }
 
     override fun onResume() {
@@ -177,39 +104,115 @@ class AssistActivity : ComponentActivity() {
         super.onPause()
     }
 
-    private fun giveBack(text: String) {
-        setResult(RESULT_OK, Intent().putExtra(Intent.EXTRA_PROCESS_TEXT, text))
-        finish()
+    override fun onDestroy() {
+        reading.cancel()
+        replying.cancel()
+        studio.close()
+        speaker.close()
+        super.onDestroy()
     }
 
-    private fun read(intent: Intent): Job {
-        val pending = ReplyListener.pending
-        val picture = if (intent.type?.startsWith("image/") == true) @Suppress("DEPRECATION") intent.getParcelableExtra<Uri>(Intent.EXTRA_STREAM) else null
+    /** Finds out what the sheet was opened with. */
+    private fun open(intent: Intent) {
         val selected = intent.getCharSequenceExtra(Intent.EXTRA_PROCESS_TEXT)?.toString()
         val shared = intent.getStringExtra(Intent.EXTRA_TEXT)
-        return when {
-            intent.action == ReplyListener.ACTION_REPLY && pending != null -> Job.Reply(pending)
+        @Suppress("DEPRECATION")
+        val picture = if (intent.type?.startsWith("image/") == true) intent.getParcelableExtra<Uri>(Intent.EXTRA_STREAM) else null
+        pending = if (intent.action == ReplyListener.ACTION_REPLY) ReplyListener.pending else null
+        canReplace = false
+        readsClipboard = false
+
+        val tvSheetTitle: TextView = findViewById(R.id.tvSheetTitle)
+        val tvMessage: TextView = findViewById(R.id.tvMessage)
+        val tvHint: TextView = findViewById(R.id.tvHint)
+        val rvReplies: RecyclerView = findViewById(R.id.rvReplies)
+        val reply = pending
+        tvSheetTitle.text = if (reply == null) "Lafz" else "Reply to ${reply.sender}"
+        tvMessage.showIf(reply != null)
+        tvHint.showIf(false)
+        rvReplies.showIf(false)
+        tvBusy.showIf(false)
+        boxNote.showNote(null)
+        boxStudio.showIf(false)
+
+        if (reply != null) {
+            tvMessage.showSmart(reply.text)
+            val chat = WritingContext(AppMode.Chat, graph.contactFor(reply.pkg))
+            replying.start(reply.text) { onFail, onDone -> graph.ai.replies(reply.text, chat, onFail, onDone) }
+        } else if (picture != null && picture.scheme == "content") {
             // Only content links: a file path could point back into this app's own storage.
-            picture != null && picture.scheme == "content" -> Job.Picture(picture)
-            selected != null -> Job.Text(selected, !intent.getBooleanExtra(Intent.EXTRA_PROCESS_TEXT_READONLY, false))
-            shared != null -> Job.Text(shared, false)
-            else -> Job.Clipboard
+            reading.start("") { onFail, onDone ->
+                loadImage(this, picture) { _, image ->
+                    if (image == null) onFail("That picture could not be opened.") else graph.ai.readImage(image, onFail, onDone)
+                }
+            }
+        } else if (selected != null) {
+            canReplace = !intent.getBooleanExtra(Intent.EXTRA_PROCESS_TEXT_READONLY, false)
+            showStudio(selected)
+        } else if (shared != null) {
+            showStudio(shared)
+        } else {
+            readsClipboard = true
+            showStudio("")
         }
     }
 
-    override fun onNewIntent(intent: Intent) {
-        super.onNewIntent(intent)
-        job = read(intent)
+    private fun showStudio(text: String) {
+        boxStudio.showIf(true)
+        studio.setText(text)
     }
 
-    override fun onWindowFocusChanged(hasFocus: Boolean) {
-        super.onWindowFocusChanged(hasFocus)
-        if (hasFocus) focused = true
+    private fun showClipboard() {
+        readsClipboard = false // Once is enough, or it would replace what the user types.
+        val copied = readClipboard()
+        val scam = ScamGuard.check(copied)
+        if (scam.level != ScamGuard.Level.Safe) boxNote.showNote("What you copied looks risky: ${scam.reasons.first().lowercase()}.", good = false)
+        studio.setText(copied)
     }
 
-    override fun onDestroy() {
-        voice.release()
-        speaker.close()
-        super.onDestroy()
+    private fun readClipboard(): String {
+        val clip = getSystemService(ClipboardManager::class.java).primaryClip ?: return ""
+        if (clip.itemCount == 0) return ""
+        // Password managers mark what they copy. That is never read.
+        if (Build.VERSION.SDK_INT >= 33 && clip.description.extras?.getBoolean(ClipDescription.EXTRA_IS_SENSITIVE) == true) return ""
+        val text = clip.getItemAt(0).text?.toString() ?: ""
+        return if (SensitiveGuard.isSecret(text)) "" else text
+    }
+
+    private fun showReading() {
+        tvBusy.showIf(reading.busy)
+        tvBusy.text = "Reading the picture…"
+        val text = reading.value
+        if (text != null && text.isBlank()) boxNote.showNote("No readable text in this picture.")
+        else boxNote.showNote(reading.error, good = false)
+        if (!text.isNullOrBlank()) showStudio(text)
+    }
+
+    private fun showReplies() {
+        val tvHint: TextView = findViewById(R.id.tvHint)
+        val rvReplies: RecyclerView = findViewById(R.id.rvReplies)
+        tvBusy.showIf(replying.busy)
+        tvBusy.text = "Thinking of replies…"
+        boxNote.showNote(replying.error, good = false)
+        val replies = replying.value ?: emptyList()
+        tvHint.showIf(replies.isNotEmpty())
+        rvReplies.showIf(replies.isNotEmpty())
+        rvReplies.adapter = AnswerAdapter(replies.map { Answer(it) }, speaker::say, onUse = ::send)
+    }
+
+    /** Sends the reply through the notification of the chat app. If that is gone, the reply is copied. */
+    private fun send(reply: String) {
+        if (pending?.send(this, reply) == true) {
+            graph.store.record("Reply", "", reply, "Notification")
+            ReplyListener.clear(this)
+        } else copy(this, reply)
+        finish()
+    }
+
+    /** "Use this" in the studio: gives the text back to the app it was selected in, or copies it. */
+    private fun use(text: String) {
+        if (canReplace) setResult(RESULT_OK, Intent().putExtra(Intent.EXTRA_PROCESS_TEXT, text))
+        else copy(this, text)
+        finish()
     }
 }

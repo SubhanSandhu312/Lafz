@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bg">#071A33</color>
+    <color name="surface">#0E2747</color>
+    <color name="sunken">#15325A</color>
+    <color name="text">#F1F5FA</color>
+    <color name="soft">#A3B4CA</color>
+    <color name="line">#1E3B60</color>
+    <color name="teal">#3CCFC3</color>
+    <color name="teal_soft">#0F3F4B</color>
+    <color name="danger">#FF8A8A</color>
+    <color name="main">#14A89D</color>
+    <color name="on_main">#0B2545</color>
+    <color name="on_teal">#0B2545</color>
+    <color name="tab_bar">#16345C</color>
+
+    <!-- One colour for each group of tools, and the same colour as a quiet fill. -->
+    <color name="hue0">#3CCFC3</color>
+    <color name="wash0">#333CCFC3</color>
+    <color name="hue1">#7DB0FF</color>
+    <color name="wash1">#337DB0FF</color>
+    <color name="hue2">#A79CFF</color>
+    <color name="wash2">#33A79CFF</color>
+    <color name="hue3">#FF9090</color>
+    <color name="wash3">#33FF9090</color>
+    <color name="hue4">#F6C763</color>
+    <color name="wash4">#33F6C763</color>
+    <color name="hue5">#A9BCD4</color>
+    <color name="wash5">#33A9BCD4</color>
+    <color name="hue6">#5DD39A</color>
+    <color name="wash6">#335DD39A</color>
+    <color name="hue7">#FFB066</color>
+    <color name="wash7">#33FFB066</color>
+    <color name="wash_danger">#33FF8A8A</color>
+    <color name="wash_teal">#333CCFC3</color>
+    <color name="bg_clear">#00071A33</color>
+</resources>

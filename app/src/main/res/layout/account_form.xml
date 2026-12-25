@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Sign up and log in. AccountForm.kt hides the name when somebody only logs in. -->
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/accountForm"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:scrollbars="none">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:divider="@drawable/gap_16"
+        android:showDividers="middle"
+        android:paddingTop="40dp"
+        android:paddingBottom="18dp">
+
+        <TextView
+            android:id="@+id/tvFormTitle"
+            style="@style/Text.Display"
+            android:textColor="@color/white" />
+
+        <TextView
+            android:id="@+id/tvFormAbout"
+            style="@style/Text.Body"
+            android:textColor="@color/pale" />
+
+        <LinearLayout
+            android:id="@+id/boxName"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:divider="@drawable/gap_6"
+            android:showDividers="middle">
+
+            <TextView
+                style="@style/Text.Action"
+                android:text="Name"
+                android:textColor="@color/pale" />
+
+            <EditText
+                android:id="@+id/etName"
+                style="@style/CoverField"
+                android:autofillHints="personName"
+                android:inputType="textPersonName|textCapWords"
+                android:maxLength="60"
+                android:imeOptions="actionNext" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:divider="@drawable/gap_6"
+            android:showDividers="middle">
+
+            <TextView
+                style="@style/Text.Action"
+                android:text="Email"
+                android:textColor="@color/pale" />
+
+            <EditText
+                android:id="@+id/etEmail"
+                style="@style/CoverField"
+                android:autofillHints="emailAddress"
+                android:inputType="textEmailAddress"
+                android:maxLength="254"
+                android:imeOptions="actionNext" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:divider="@drawable/gap_6"
+            android:showDividers="middle">
+
+            <TextView
+                style="@style/Text.Action"
+                android:text="Password"
+                android:textColor="@color/pale" />
+
+            <RelativeLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <EditText
+                    android:id="@+id/etPassword"
+                    style="@style/CoverField"
+                    android:autofillHints="password"
+                    android:inputType="textPassword"
+                    android:maxLength="200"
+                    android:imeOptions="actionDone"
+                    android:paddingEnd="58dp" />
+
+                <ImageButton
+                    android:id="@+id/btnEye"
+                    style="@style/IconButton"
+                    android:layout_alignParentEnd="true"
+                    android:layout_centerVertical="true"
+                    android:layout_marginStart="3dp"
+                    android:layout_marginEnd="3dp"
+                    android:src="@drawable/ic_eye"
+                    android:contentDescription="Show password"
+                    app:tint="@color/white" />
+            </RelativeLayout>
+
+            <TextView
+                android:id="@+id/tvPasswordNote"
+                style="@style/Text.Small"
+                android:text="At least 8 characters"
+                android:textColor="@color/pale" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/tvFormError"
+            style="@style/Text.Body"
+            android:layout_width="match_parent"
+            android:accessibilityLiveRegion="polite"
+            android:textColor="#FFB4AE"
+            android:visibility="gone" />
+
+        <Button
+            android:id="@+id/btnEnter"
+            style="@style/CoverButton" />
+
+        <Button
+            android:id="@+id/btnSwitch"
+            style="@style/CoverButton.Quiet" />
+
+        <TextView
+            android:id="@+id/tvFormNote"
+            style="@style/Text.Small"
+            android:textColor="@color/pale" />
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

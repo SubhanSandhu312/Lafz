@@ -6,6 +6,7 @@ fingers really land. Around the app there is a server, a website, an admin site 
 
 This file tells how all of it was made: every step in order, what went wrong, how it was fixed, and the code that does
 the work. The code shown here is copied from the project. Longer parts are cut with `…`.
+The screens were first written with Jetpack Compose and later rebuilt with XML layouts (step 24). The code in this file is always the newest one.
 
 - Website and download: https://lafz-keyboard.vercel.app
 - Code: https://github.com/SubhanSandhu312/Lafz
@@ -35,10 +36,11 @@ the work. The code shown here is copied from the project. Longer parts are cut w
 21. [Improvement 11: coding tools](#21-improvement-11-coding-tools)
 22. [Improvement 12: the website](#22-improvement-12-the-website)
 23. [Improvement 13: updates that ask politely](#23-improvement-13-updates-that-ask-politely)
-24. [How to publish the next version](#24-how-to-publish-the-next-version)
-25. [Everything that went wrong, in one table](#25-everything-that-went-wrong-in-one-table)
-26. [Where everything is](#26-where-everything-is)
-27. [What is not proven yet](#27-what-is-not-proven-yet)
+24. [Improvement 14: the same app with XML layouts](#24-improvement-14-the-same-app-with-xml-layouts)
+25. [How to publish the next version](#25-how-to-publish-the-next-version)
+26. [Everything that went wrong, in one table](#26-everything-that-went-wrong-in-one-table)
+27. [Where everything is](#27-where-everything-is)
+28. [What is not proven yet](#28-what-is-not-proven-yet)
 
 ---
 
@@ -54,10 +56,10 @@ app and back. That one thought decided most of the later choices.
 | Question | Choice | Why |
 |---|---|---|
 | Language | Kotlin | The normal language for Android today |
-| Screens | Jetpack Compose, no XML layouts | A keyboard changes all the time, and Compose redraws only what changed |
+| Screens | XML layouts and views (at first Jetpack Compose, see step 24) | What the course teaches, and every line can be explained |
 | Oldest Android | 8.0 (API 26) | Covers nearly every phone in use |
 | Local storage | Android's own SQLite plus encryption | No extra library, and full control over what is encrypted |
-| Network | Android's own `HttpURLConnection` | Two kinds of requests do not need a library |
+| Network | Retrofit with Gson (at first `HttpURLConnection`) | The requests are only described, the library does the rest |
 | AI | Google Gemini first, OpenRouter as backup | Fast and free to start, with a second way out |
 | Colours | Navy, teal, violet, coral, amber | Taken from the cover of the report |
 
@@ -88,40 +90,39 @@ changed in the app is in the keyboard at once:
 `app/src/main/java/com/lafz/keyboard/LafzApp.kt`
 
 ```kotlin
-/** Everything shared by the keyboard, the app and the services. Built once per process. */
 class Graph(private val app: Context) {
-    /** A storage failure is logged instead of taking the user's keyboard down with it. */
-    val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default + CoroutineExceptionHandler { _, e -> Log.e("Lafz", "Background work failed", e) })
     val settings = Settings(app)
-    val store = Store(app, settings, scope)
+    val store = Store(app, settings)
     val boards = Boards(settings)
     val account = Account(settings, boards)
     val updates = Updates(app, settings)
-    val client = AiClient(account = account.takeIf { it.available })
+    val client = AiClient(account = if (account.available) account else null)
     val ai = LafzAi(client, settings)
     val rates = Rates(settings)
 
+    // "lazy" means: read the file when the word list is needed for the first time.
     val roman by lazy { RomanUrdu(lines("roman").asSequence()) }
-    val predictor by lazy { Predictor(lines("en"), lines("ur"), roman) { store.words.value } }
+    val predictor by lazy { Predictor(lines("en"), lines("ur"), roman) { store.words } }
 
     /** Latest message sender per app, kept in memory only and used to pick the right tone. */
-    val lastSender = ConcurrentHashMap<String, String>()
+    val lastSender = HashMap<String, String>()
 
     init {
-        scope.launch { predictor }
-        scope.launch { settings.prefs.collect { boards.notice() } }
-        account.follow(scope)
+        // The word lists are big, so they are read on a thread of their own before the first key is pressed.
+        Thread { predictor }.start()
+        settings.listeners.add { boards.notice() }
     }
 
     /** The contact this conversation most likely belongs to. */
     fun contactFor(pkg: String): Contact? {
-        val people = store.contacts.value
         val sender = lastSender[pkg]?.lowercase()
-        return people.find { sender != null && it.name.isNotBlank() && it.name.lowercase() in sender }
-            ?: people.find { it.id == settings.lastContact(pkg) }
+        if (sender != null) {
+            for (person in store.contacts) if (person.name.isNotBlank() && person.name.lowercase() in sender) return person
+        }
+        return store.contacts.find { it.id == settings.lastContact(pkg) }
     }
 
-    private fun lines(name: String) = app.assets.open("dict/$name.txt").bufferedReader().use { it.readLines() }.filter { it.isNotBlank() }
+    private fun lines(name: String) = app.assets.open("dict/$name.txt").bufferedReader().readLines().filter { it.isNotBlank() }
 }
 ```
 
@@ -149,17 +150,14 @@ gets the cursor. The manifest says so, and only the system may connect to it (`B
 ```
 
 
-Compose expects an activity around it, with a lifecycle and a place for saved state. A service has neither, so `LafzIme`
-plays both roles itself:
+The service makes one controller, which holds everything the keyboard knows:
 
 `app/src/main/java/com/lafz/keyboard/ime/LafzIme.kt`
 
 ```kotlin
 override fun onCreate() {
     super.onCreate()
-    saved.performRestore(null)
-    registry.currentState = Lifecycle.State.CREATED
-    controller = KeyboardController(graph, this, lifecycleScope)
+    controller = KeyboardController(graph, this)
     voice = Voice(this)
     clipboard.addPrimaryClipChangedListener(clipListener)
 }
@@ -169,17 +167,14 @@ override fun onCreate() {
 
 ```kotlin
 override fun onCreateInputView(): View {
-    window.window?.decorView?.let {
-        it.setViewTreeLifecycleOwner(this)
-        it.setViewTreeSavedStateRegistryOwner(this)
-    }
-    return ComposeView(this).apply {
-        setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
-        setViewTreeLifecycleOwner(this@LafzIme)
-        setViewTreeSavedStateRegistryOwner(this@LafzIme)
-        setContent { KeyboardRoot(controller, graph, voice) }
-    }
+    screen?.close()
+    val next = KeyboardScreen(this, graph, controller, voice)
+    screen = next
+    return next.view
 }
+
+// ime/KeyboardScreen.kt
+private val themed = ContextThemeWrapper(context, if (easyFont) R.style.Theme_Lafz_Easy else R.style.Theme_Lafz)
 ```
 
 
@@ -241,6 +236,9 @@ fun press(key: Key) {
 ```
 
 
+An activity gets its colours and fonts from a theme in the manifest. A service has no theme, so the layout `keyboard.xml` is
+inflated with a `ContextThemeWrapper`, which adds it.
+
 ## 4. Drawing the keys and catching fingers
 
 A layout is three strings and a table of long-press letters. This is all it takes to add a language:
@@ -260,33 +258,41 @@ the key under it, and types when the finger lifts, or as soon as the next finger
 
 Where the keys are is worked out once per layout:
 
-`app/src/main/java/com/lafz/keyboard/ime/KeyGrid.kt`
+`app/src/main/java/com/lafz/keyboard/ime/Places.kt`
 
 ```kotlin
-internal fun place(rows: List<List<Key>>, width: Float, height: Float): List<Placed> = buildList {
-    var id = 0
-    rows.forEachIndexed { r, row ->
+fun place(rows: List<List<Key>>, width: Float, height: Float): List<Placed> {
+    val spots = ArrayList<Placed>()
+    for ((r, row) in rows.withIndex()) {
+        var normal = 0f
+        var grown = 0f
+        for (key in row) {
+            normal += key.width
+            grown += key.width * key.grow
+        }
         // The row keeps its length when keys grow or shrink: the others make room.
-        val span = width * minOf(row.sumOf { it.width.toDouble() }.toFloat() / 10f, 1f)
-        val unit = span / row.sumOf { (it.width * it.grow).toDouble() }.toFloat()
+        val span = width * minOf(normal / 10f, 1f)
+        val unit = span / grown
         var x = (width - span) / 2
-        row.forEach { key ->
+        for (key in row) {
             val w = key.width * key.grow * unit
-            add(Placed(id++, key, Rect(x, r * height, x + w, (r + 1) * height)))
+            spots.add(Placed(spots.size, key, RectF(x, r * height, x + w, (r + 1) * height)))
             x += w
         }
     }
+    return spots
 }
 ```
 
 
 A finger between two keys goes to the nearest one, so there are no dead gaps:
 
-`app/src/main/java/com/lafz/keyboard/ime/KeyGrid.kt`
+`app/src/main/java/com/lafz/keyboard/ime/Places.kt`
 
 ```kotlin
-private fun nearest(spots: List<Placed>, at: Offset): Placed? {
-    val row = spots.filter { at.y >= it.rect.top && at.y < it.rect.bottom }.ifEmpty { if (at.y < 0) spots.filter { it.rect.top == 0f } else return null }
+fun nearest(spots: List<Placed>, at: PointF): Placed? {
+    var row = spots.filter { at.y >= it.rect.top && at.y < it.rect.bottom }
+    if (row.isEmpty() && at.y < 0) row = spots.filter { it.rect.top == 0f }
     return row.minByOrNull { if (at.x < it.rect.left) it.rect.left - at.x else if (at.x > it.rect.right) at.x - it.rect.right else 0f }
 }
 ```
@@ -457,41 +463,48 @@ The free limits of an AI service are small, and the services are sometimes too b
 `app/src/main/java/com/lafz/keyboard/ai/AiClient.kt`
 
 ```kotlin
-/** One model, trying each key that is not resting. */
-private fun gemini(model: String, request: String, wait: Int): Reply {
-    val first = turn.getAndIncrement()
-    for (step in keys.indices) {
-        val slot = Math.floorMod(first + step, keys.size)
-        if (clock() < restUntil[slot]) continue
-        val (code, body) = try {
-            transport.post(
-                "https://generativelanguage.googleapis.com/v1beta/models/$model:generateContent",
-                mapOf("x-goog-api-key" to keys[slot]), request, wait,
-            )
-        } catch (e: IOException) {
-            return Reply(offline = e is UnknownHostException)
+private fun askGemini(model: String, first: Int, step: Int) {
+    if (step == keys.size) { modelFailed(false); return }
+    val slot = (first + step) % keys.size
+    if (clock() < restUntil[slot]) { askGemini(model, first, step + 1); return }
+
+    val call = api.gemini(model, keys[slot], geminiBody())
+    call.timeout().timeout(seconds, TimeUnit.SECONDS)
+    call.enqueue(object : Callback<GeminiAnswer> {
+        override fun onResponse(call: Call<GeminiAnswer>, response: Response<GeminiAnswer>) {
+            if (response.isSuccessful) {
+                val text = textOf(response.body())
+                if (text.isEmpty()) modelFailed(false) else done("Gemini, key ${slot + 1}", text, false)
+                return
+            }
+            val code = response.code()
+            val badKey = code == 401 || code == 403 || code == 400 && "API" in (response.errorBody()?.string() ?: "")
+            if (code == 429) restUntil[slot] = clock() + 60_000
+            if (badKey) restUntil[slot] = clock() + 600_000
+            // For any other error the model is overloaded or gone, and another key will not help.
+            if (code == 429 || badKey) askGemini(model, first, step + 1) else modelFailed(false)
         }
-        when (code) {
-            200 -> return Reply(geminiText(body), "Gemini, key ${slot + 1}")
-            429 -> restUntil[slot] = clock() + 60_000
-            401, 403 -> restUntil[slot] = clock() + 600_000
-            400 -> if ("API key" in body || "API_KEY" in body) restUntil[slot] = clock() + 600_000 else return Reply()
-            else -> return Reply() // Model overloaded or gone: another key will not help.
-        }
-    }
-    return Reply()
+
+        override fun onFailure(call: Call<GeminiAnswer>, t: Throwable) = modelFailed(t is UnknownHostException)
+    })
 }
 ```
 
 `app/src/main/java/com/lafz/keyboard/ai/AiClient.kt`
 
 ```kotlin
-private suspend fun race(a: Deferred<Reply>, b: Deferred<Reply>): Reply {
-    val (winner, other) = select {
-        a.onAwait { it to b }
-        b.onAwait { it to a }
+fun start() {
+    if (keys.isEmpty()) {
+        if (hasBackup) askBackup(1) else fail("No API keys found. Add them to local.properties and rebuild.")
+        return
     }
-    return if (winner.text != null) winner else other.await()
+    tryModel(models[0])
+    handler.postDelayed({
+        if (!finished && tries == 1) {
+            sideBySide = true
+            tryModel(models[1])
+        }
+    }, headStart)
 }
 ```
 
@@ -510,14 +523,14 @@ three versions of a message come from this:
 `app/src/main/java/com/lafz/keyboard/ai/LafzAi.kt`
 
 ```kotlin
-    suspend fun versions(text: String, ctx: WritingContext): Versions {
-        return threeVersions(
+    fun versions(text: String, ctx: WritingContext, onFail: (String) -> Unit, onDone: (Versions) -> Unit) {
+        threeVersions(
             """Rewrite the user's message so it is clear, correct and natural. Keep the meaning, names, numbers and facts. Never invent details, reasons or promises.
 If the message addresses someone (Sir, Ma'am, Janab, Ammi, a name), keep that address in all three versions, the short one too.
 The result is sent as it is, so never leave a blank to fill in such as [Your Name] or [Date]. When something is unknown, write the sentence without it, and sign off only with a name you were given.
 Write in the same language and script as the message unless the context names another language.
 Give three versions: "short" (tight, fewest words), "medium" (natural length), "detailed" (fuller and more considerate, still realistic to send).
-Return JSON: {"short":"","medium":"","detailed":""}""", text, ctx,
+Return JSON: {"short":"","medium":"","detailed":""}""", text, ctx, onFail, onDone,
         )
     }
 ```
@@ -657,7 +670,7 @@ And the controller only selects until the finger is up:
 
 ```kotlin
 /** A finger slides left from backspace: highlights this many words before the cursor. Nothing is deleted yet. */
-fun selectWords(count: Int) {
+override fun selectWords(count: Int) {
     if (wipeFrom == null) startWipe()
     val s = span ?: Span(editor.cursor(), editor.before(4000) + editor.selected()).also { span = it }
     val (words, chars) = wordsBack(s.text, count)
@@ -673,7 +686,7 @@ fun selectWords(count: Int) {
 
 ```kotlin
 /** The finger is up, so the highlighted words go. It is easy to take too many, so they can be brought back. */
-fun endWipe() {
+override fun endWipe() {
     val previous = wipeFrom ?: return
     val s = span
     val words = marked
@@ -685,7 +698,7 @@ fun endWipe() {
         val offer = Banner.Undo("$words words deleted", previous, wiped = true)
         banner = offer
         // It covers the AI key, so it does not stay for long.
-        scope.launch { delay(6000); if (banner === offer) banner = null }
+        handler.postDelayed({ if (banner === offer) banner = null }, 6000)
     }
     refresh()
 }
@@ -759,7 +772,7 @@ a small button for the tools, the favourites became editable, and the read-aloud
 
 1. The app on the phone was the debug build, which Android does not optimise. The release build is now used for daily typing.
 2. Every letter read the text from the other app twice, which is slow. It is now read once, a moment after the last key.
-3. Too much was redrawn. Each key now reads only its own state.
+3. Too much was redrawn. A key press now changes only its own key.
 
 Afterwards 1.5 to 6 of 100 pictures were late. The rule that stayed: never put a debug build on a phone to judge its speed.
 
@@ -773,39 +786,32 @@ A look is one line of colours:
 `app/src/main/java/com/lafz/keyboard/ui/theme/KeyboardTheme.kt`
 
 ```kotlin
-Skin("midnight", "Midnight", Navy, Color(0xFF223B5C), Color(0xFF17304F), Color(0xFFF4F7FB), Color(0xFFA9BAD0), Teal, Color(0xFF04211F), Color(0xFF122E50),
-    listOf(Color(0x3314A89D), Color(0x4D6C5CE7), Color(0x2EFF6B6B)), true, word = Color(0xFF4FD8CC)),
+Skin("midnight", "Midnight", Navy, 0xFF223B5C.toInt(), 0xFF17304F.toInt(), 0xFFF4F7FB.toInt(), 0xFFA9BAD0.toInt(), Teal, 0xFF04211F.toInt(), 0xFF122E50.toInt(),
+    listOf(0x3314A89D.toInt(), 0x4D6C5CE7.toInt(), 0x2EFF6B6B.toInt()), true, word = 0xFF4FD8CC.toInt()),
 ```
 
 
 The backgrounds are not image files. They are drawn with shapes, so they are sharp on every screen and add almost nothing to
-the download. Moving ones get a new picture about every 50 milliseconds, on their own layer, so the keys are not redrawn with
+the download. Moving ones get a new picture about every 50 milliseconds, in a view of their own, so the keys are not redrawn with
 them. They stand still when the phone is set to reduce motion.
 
-`app/src/main/java/com/lafz/keyboard/ui/theme/Backdrop.kt`
+`app/src/main/java/com/lafz/keyboard/ui/theme/BackdropView.kt`
 
 ```kotlin
-fun Backdrop(skin: Skin, modifier: Modifier = Modifier, moving: Boolean = true) {
-    var time by remember(skin.id) { mutableFloatStateOf(STILL) }
-    if (moving && skin.scene.moves && ValueAnimator.areAnimatorsEnabled()) LaunchedEffect(skin.id) {
-        var last = withFrameNanos { it }
-        while (true) {
-            delay(STEP_MS)
-            val now = withFrameNanos { it }
-            // After a pause the scene goes on from where it stopped.
-            time += ((now - last) / 1e9f).coerceAtMost(0.1f)
-            last = now
-        }
-    }
-    Spacer(
-        modifier.graphicsLayer().clipToBounds().drawWithCache {
-            val paint = painter(skin, size)
-            onDrawBehind {
-                drawRect(skin.bg)
-                paint(if (skin.scene.moves) time else 0f)
-            }
-        },
-    )
+override fun onDraw(canvas: Canvas) {
+    if (width == 0 || height == 0) return
+    val now = System.nanoTime()
+    // After a pause the scene goes on from where it stopped.
+    if (lastFrame != 0L) time += min((now - lastFrame) / 1e9f, 0.1f)
+    lastFrame = now
+
+    val ready = picture ?: Picture(skin, width.toFloat(), height.toFloat())
+    picture = ready
+    canvas.clipRect(0, 0, width, height)
+    ready.draw(canvas, time)
+
+    // Slow scenes need only 20 pictures a second.
+    if (moving && skin.scene.moves && ValueAnimator.areAnimatorsEnabled()) postInvalidateDelayed(50) else lastFrame = 0
 }
 ```
 
@@ -927,7 +933,6 @@ finished word is corrected:
 `app/src/main/java/com/lafz/keyboard/ime/KeyboardController.kt`
 
 ```kotlin
-/** Corrects and remembers the word that was just finished. */
 private fun endWord() {
     lastFix = null
     if (!learn) return
@@ -941,7 +946,7 @@ private fun endWord() {
         editor.commit(fix)
         lastFix = word to fix
         graph.boards.learner.fixed(word, fix)
-    } else if (word.length in 3..20 && !predictor.known(word) || word.lowercase() in graph.store.words.value) {
+    } else if (word.length in 3..20 && !predictor.known(word) || word.lowercase() in graph.store.words) {
         graph.store.learnWord(word.lowercase())
     }
 }
@@ -1044,9 +1049,9 @@ that hardly ever happens: Android keeps the old window for days. So now it also 
  * Runs whenever the keyboard or the app comes up. Android keeps both alive for days, so a keyboard that was saved
  * without internet is sent again here, and a change made on another phone arrives.
  */
-suspend fun catchUp() {
+fun catchUp() {
     val waited = clock() - tried
-    if (waited > 6 * HOUR || boards.state.value.at != synced && waited > HOUR / 12) report()
+    if (waited > 6 * HOUR || boards.state.at != synced && waited > HOUR / 12) report()
 }
 ```
 
@@ -1178,18 +1183,24 @@ fun propose(board: Board): Proposal? {
 
 This is where the learned border is used for the next touch:
 
-`app/src/main/java/com/lafz/keyboard/ime/KeyGrid.kt`
+`app/src/main/java/com/lafz/keyboard/ime/Places.kt`
 
 ```kotlin
-/** The key for a touch, with the learned borders: a touch close to an edge may belong to the key beside it. */
-private fun aimed(spots: List<Placed>, at: Offset, reach: Map<String, Float>): Placed? {
+fun aimed(spots: List<Placed>, at: PointF, reach: Map<String, Float>): Placed? {
     val hit = nearest(spots, at) ?: return null
     if (reach.isEmpty() || hit.key.act != null && hit.key.act != Act.Space) return hit
-    return spots.mapNotNull { other ->
-        val far = reach["${hit.key.id}>${other.key.id}"] ?: return@mapNotNull null
-        val side = sideOf(hit.rect, other.rect) ?: return@mapNotNull null
-        (far - depth(at, hit.rect, other.rect, side)).takeIf { it > 0 }?.let { other to it }
-    }.maxByOrNull { it.second }?.first ?: hit
+    var best = hit
+    var most = 0f
+    for (other in spots) {
+        val far = reach["${hit.key.id}>${other.key.id}"] ?: continue
+        val side = sideOf(hit.rect, other.rect) ?: continue
+        val inside = far - depth(at, hit.rect, other.rect, side)
+        if (inside > most) {
+            most = inside
+            best = other
+        }
+    }
+    return best
 }
 ```
 
@@ -1213,15 +1224,16 @@ than it sounds, because AI models love to add a friendly sentence. The prompt as
 `app/src/main/java/com/lafz/keyboard/ai/LafzAi.kt`
 
 ```kotlin
-    /** From a request in plain words to code that can be sent as it is. */
-    suspend fun writeCode(request: String, language: String): Code {
-        val answer = askCode(
+    fun writeCode(request: String, language: String, onFail: (String) -> Unit, onDone: (Code) -> Unit) {
+        askCode(
             """The text describes a program or a piece of code in the user's own words, perhaps in Roman Urdu. Write it.
 ${if (language == ANY) "Use the language the request names. If it names none, use Python." else "Write it in $language."}
 Give complete, correct code that runs as it is, with every import it needs. Prefer the standard library. Keep it as short as the request allows, with a comment only where a reader would otherwise be lost.
-Answer with one code block and nothing before or after it. Never explain.""", request,
-        )
-        return Code(code(answer))
+Answer with one code block and nothing before or after it. Never explain.""", request, onFail,
+        ) { answer ->
+            val made = code(answer)
+            if (made.isEmpty()) onFail(EMPTY) else onDone(Code(made))
+        }
     }
 ```
 
@@ -1311,7 +1323,7 @@ async function ask() {
 
 ```kotlin
 /** The question may be asked: fewer than three times no, and the last no was a while ago. */
-val asks get() = _state.value.release != null && refusals < MOST_NO && clock() >= number(QUIET)
+val asks get() = state.release != null && refusals < MOST_NO && clock() >= number(QUIET)
 ```
 
 `app/src/main/java/com/lafz/keyboard/data/Updates.kt`
@@ -1319,7 +1331,7 @@ val asks get() = _state.value.release != null && refusals < MOST_NO && clock() >
 ```kotlin
 /** The user said no, or swiped the question away. */
 fun later() {
-    val release = _state.value.release ?: return
+    val release = state.release ?: return
     settings.putString(REFUSED, "${release.code}:${refusals + 1}")
     settings.putString(QUIET, "${clock() + AGAIN}")
     NotificationManagerCompat.from(app).cancel(ID)
@@ -1330,12 +1342,12 @@ fun later() {
 
 ```kotlin
 /** Runs when the keyboard opens. Asks with a notification, or through [banner] when notifications are off. */
-suspend fun tick(banner: (Release) -> Boolean) {
-    check()
-    val release = _state.value.release ?: return
+fun tick(banner: (Release) -> Boolean) = check {
+    val release = state.release
     // One question at a time: it waits for an answer for a day before it is shown again.
-    if (!asks || clock() - number(SHOWN) < AGAIN) return
-    if (notify(release) || banner(release)) settings.putString(SHOWN, "${clock()}")
+    if (release != null && asks && clock() - number(SHOWN) >= AGAIN) {
+        if (notify(release) || banner(release)) settings.putString(SHOWN, "${clock()}")
+    }
 }
 ```
 
@@ -1352,13 +1364,58 @@ suspend fun tick(banner: (Release) -> Boolean) {
 **Safety.** The download is compared with its fingerprint (SHA-256) before it is offered. And Android itself only accepts a file signed with the
 same key as the app on the phone, so nobody else can push an update.
 
-## 24. How to publish the next version
+## 24. Improvement 14: the same app with XML layouts
+
+**The wish:** the code should use what the course teaches: XML layouts, activities and fragments, lists with adapters, intents,
+SharedPreferences, SQLite and Retrofit. For the user nothing should change.
+
+| Before | Now | Where |
+|---|---|---|
+| Compose functions | XML layouts with `findViewById` | `res/layout`, 97 files |
+| Own navigation | One activity, fragments and the back stack | `MainActivity.kt`, `ui/screens/` |
+| Lazy lists | RecyclerView with adapters | `ui/Rows.kt`, `ime/KeyAdapters.kt` |
+| Coroutines | One second thread, a `Handler`, callbacks | `data/Worker.kt` |
+| State flows | A list of listeners | `data/Worker.kt` |
+| `HttpURLConnection` | Retrofit with Gson | `net/` |
+| SQL inside `Store` | A `DBHelper` for the tables | `data/DBHelper.kt` |
+
+`app/src/main/java/com/lafz/keyboard/data/Worker.kt`
+
+```kotlin
+/** The main thread draws the screen, so slow work such as the database runs on a second thread. */
+object Worker {
+    private val second = Executors.newSingleThreadExecutor()
+    private val main = Handler(Looper.getMainLooper())
+
+    /** Runs [work] on the second thread, one job after the other. */
+    fun run(work: () -> Unit) {
+        second.execute {
+            try { work() } catch (e: Exception) { android.util.Log.e("Lafz", "Background work failed", e) }
+        }
+    }
+
+    /** Runs [work] on the main thread. Only there may views and shared values be changed. */
+    fun onMain(work: () -> Unit) {
+        main.post { work() }
+    }
+}
+```
+
+The old pictures of all screens were the pattern. After each step the tests drew the new screens, and old and new were laid side
+by side until they matched. The rules of the keyboard kept their tests, so a mistake in the change showed at once.
+
+Four things went wrong on the way: the emoji page had one single column, because a view that was never shown has the width 0.
+Icons on the keyboard lost their colour, because `app:tint` works only in an activity (`android:tint` works everywhere). Two pages
+crashed, because a text field reported a change while the page was still being built. And the app file grew by a fifth, because the
+Material library brings its texts in 80 languages. Lafz now keeps only the English ones.
+
+## 25. How to publish the next version
 
 1. Change the code.
 2. Add the new version at the top of `versions.json`. The `code` must be higher than before:
 
    ```json
-   { "code": 5, "name": "1.3", "date": "2027-01-10", "notes": ["What is new, in words a user understands"] }
+   { "code": 6, "name": "1.4", "date": "2027-01-10", "notes": ["What is new, in words a user understands"] }
    ```
 3. Run one command in the project folder:
 
@@ -1372,7 +1429,7 @@ release and updates the website. If anything is wrong it stops before publishing
 > **Keep a copy of `~/.android/debug.keystore`.** All updates must be signed with this file. If it is lost, phones refuse
 > every further update, and people have to remove Lafz and install it again. Never upload it anywhere public.
 
-## 25. Everything that went wrong, in one table
+## 26. Everything that went wrong, in one table
 
 | Problem | Cause | Fix |
 |---|---|---|
@@ -1392,20 +1449,25 @@ release and updates the website. If anything is wrong it stops before publishing
 | A quick drag in the editor swapped the wrong keys | The key was taken from where the movement was noticed, not where the finger went down | The first touch is remembered |
 | A keyboard saved without internet stayed on the phone | It was only sent again by a new window of the app | It is sent again when the keyboard opens (version 1.2.1) |
 | The release script stopped: the app still carried the old version | Gradle remembers its set-up and did not see that `versions.json` had changed | The file is read through `providers`, which Gradle watches |
+| Half of the You page was missing in the XML version, found on the phone | Inside a plain `ScrollView` a list is only as tall as the rest of the screen, so later rows were never drawn | `NestedScrollView` gives a list all the room it needs, and the test `noListIsCut` opens every page and counts the rows |
+| Typing on the writing page was slow in the XML version | The page built its answer lists again after every letter | They are only built when the answers change |
 | Database not reachable from the PC | The DNS server refused the lookup | Another DNS server for development |
 | Slow online server | It stood in the USA, the database in India | Moved to Mumbai |
 
-## 26. Where everything is
+## 27. Where everything is
 
 ```
 app/src/main/java/com/lafz/keyboard/
   LafzApp.kt, MainActivity.kt   start, pages, one shared Graph
-  ime/       the keyboard: layouts, keys, controller, panels, Board (own arrangement), OldKeyboard (copying)
+  ime/       the keyboard: layouts, keys, controller, pages, Board (own arrangement), OldKeyboard (copying)
   engine/    works without internet: suggestions, Roman Urdu, sums, tone, scams, SlipLearner
   ai/        the AI client, all prompts, the list of tools
-  data/      settings, encryption, storage, Account, Boards (versions and trials), Updates
+  net/       Retrofit: the requests and the shapes of the answers
+  data/      settings, encryption, DBHelper, Worker (second thread), Account, Boards (versions and trials), Updates
   service/   voice, floating bubble, replies from notifications
-  ui/        screens, the 28 looks and their backgrounds
+  ui/        fragments, adapters, the 28 looks and their backgrounds
+app/src/main/res/layout/        every screen, row, sheet and keyboard page as XML
+app/src/main/res/values/        colours, styles, themes and texts
 app/src/test/                   tests and pictures of every screen
 backend/src/                    server: accounts, AI, newest version, admin
 frontend/                       landing page, What's new, Help, admin/
@@ -1414,10 +1476,11 @@ scripts/site-assets.py          takes looks and pictures out of the app for the 
 versions.json                   every version and what changed
 ```
 
-## 27. What is not proven yet
+## 28. What is not proven yet
 
 An honest list, so nobody is surprised:
 
+- The version with XML layouts was tried on one phone, a vivo with Android 16. Other phones and older Android versions were not tried by hand.
 - Reply suggestions have not been seen working with a real chat message.
 - Urdu voice typing, sending GIFs, and text from a screenshot have not been tried by hand on a phone.
 - Turning text into Pashto is weak.

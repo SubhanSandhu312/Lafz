@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/bg"
+    android:scrollbars="none">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:divider="@drawable/gap_20"
+        android:showDividers="middle"
+        android:paddingStart="20dp"
+        android:paddingTop="22dp"
+        android:paddingEnd="20dp"
+        android:paddingBottom="130dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:divider="@drawable/gap_6"
+            android:showDividers="middle">
+
+            <TextView
+                style="@style/Text.Display"
+                android:text="People"
+                android:accessibilityHeading="true" />
+
+            <TextView
+                style="@style/Text.Lead"
+                android:text="Formal with a boss, casual with friends. Lafz remembers how you talk to each person." />
+        </LinearLayout>
+
+        <include layout="@layout/view_blank" />
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rvPeople"
+            style="@style/CardList" />
+
+        <Button
+            android:id="@+id/btnAddPerson"
+            style="@style/MainButton"
+            android:text="Add a person"
+            app:icon="@drawable/ic_user_plus" />
+
+        <include layout="@layout/view_note" />
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

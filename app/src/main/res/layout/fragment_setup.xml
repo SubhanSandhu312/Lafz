@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@color/bg">
+
+    <include layout="@layout/page_header" />
+
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:scrollbars="none">
+
+        <LinearLayout style="@style/PageColumn">
+
+            <TextView
+                android:id="@+id/tvLead"
+                style="@style/Text.Lead" />
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/rvSetup"
+                style="@style/PlainList"
+                android:layout_marginTop="-5dp"
+                android:layout_marginBottom="-5dp" />
+
+            <TextView
+                style="@style/Text.Heading"
+                android:text="Permissions"
+                android:accessibilityHeading="true" />
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/rvPermissions"
+                style="@style/PlainList"
+                android:layout_marginTop="-5dp"
+                android:layout_marginBottom="-5dp" />
+
+            <TextView
+                android:id="@+id/tvRestricted"
+                style="@style/Text.Small"
+                android:text="Is a switch grey, or does Android say “Restricted setting”? Open the Lafz app info, tap the three dots at the top, choose “Allow restricted settings”, then try again." />
+
+            <Button
+                android:id="@+id/btnAppInfo"
+                style="@style/SoftButton"
+                android:text="Open app info" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:divider="@drawable/gap_6"
+                android:showDividers="middle">
+
+                <TextView
+                    style="@style/Text.Label"
+                    android:text="Practice" />
+
+                <EditText
+                    android:id="@+id/etPractice"
+                    style="@style/Field"
+                    android:minHeight="110dp"
+                    android:hint="Tap here and type: kal 5 km to miles" />
+            </LinearLayout>
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+</LinearLayout>

@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Code keeps its own lines: a long one scrolls sideways instead of wrapping. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="16dp"
+    android:orientation="vertical"
+    android:background="@drawable/bg_card">
+
+    <HorizontalScrollView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:padding="18dp"
+        android:clipToPadding="false">
+
+        <TextView
+            android:id="@+id/tvAnswer"
+            style="@style/Text.Small"
+            android:typeface="monospace"
+            android:fontFamily="monospace"
+            android:textIsSelectable="true" />
+    </HorizontalScrollView>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingStart="6dp"
+        android:paddingTop="2dp"
+        android:paddingEnd="6dp"
+        android:paddingBottom="2dp">
+
+        <ImageButton
+            android:id="@+id/btnCopy"
+            style="@style/IconButton.Soft"
+            android:src="@drawable/ic_copy"
+            android:contentDescription="Copy" />
+
+        <ImageButton
+            android:id="@+id/btnShare"
+            style="@style/IconButton.Soft"
+            android:src="@drawable/ic_share_2"
+            android:contentDescription="Share" />
+    </LinearLayout>
+</LinearLayout>

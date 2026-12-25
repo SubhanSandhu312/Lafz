@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="6dp"
+    android:orientation="vertical"
+    android:background="@drawable/bg_key_12">
+
+    <TextView
+        android:id="@+id/tvClip"
+        style="@style/KeyText"
+        android:layout_width="match_parent"
+        android:paddingStart="14dp"
+        android:paddingTop="9dp"
+        android:paddingEnd="14dp"
+        android:paddingBottom="9dp"
+        android:fontFamily="?attr/fontBody"
+        android:textSize="15sp"
+        android:maxLines="3"
+        android:background="?attr/selectableItemBackground" />
+
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="38dp"
+        android:layout_marginStart="4dp"
+        android:layout_marginBottom="2dp">
+
+        <TextView
+            android:id="@+id/btnClipReply"
+            style="@style/StripWord"
+            android:fontFamily="?attr/fontBold"
+            android:text="Reply" />
+
+        <TextView
+            android:id="@+id/btnClipSummarise"
+            style="@style/StripWord"
+            android:fontFamily="?attr/fontBold"
+            android:text="Summarise" />
+
+        <TextView
+            android:id="@+id/btnClipTranslate"
+            style="@style/StripWord"
+            android:fontFamily="?attr/fontBold"
+            android:text="Translate" />
+    </LinearLayout>
+</LinearLayout>

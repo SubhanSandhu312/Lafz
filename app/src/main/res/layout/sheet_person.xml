@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/sheet"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:divider="@drawable/gap_18"
+        android:showDividers="middle"
+        android:paddingStart="20dp"
+        android:paddingEnd="20dp"
+        android:paddingBottom="20dp">
+
+        <com.google.android.material.bottomsheet.BottomSheetDragHandleView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+
+        <TextView
+            android:id="@+id/tvSheetTitle"
+            style="@style/Text.Heading"
+            android:accessibilityHeading="true" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:divider="@drawable/gap_8"
+            android:showDividers="middle">
+
+            <TextView
+                style="@style/Text.Label"
+                android:text="Name"
+                android:labelFor="@id/etName" />
+
+            <EditText
+                android:id="@+id/etName"
+                style="@style/Field"
+                android:hint="As saved in WhatsApp"
+                android:inputType="textPersonName|textCapWords"
+                android:maxLength="40" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:divider="@drawable/gap_8"
+            android:showDividers="middle">
+
+            <TextView
+                style="@style/Text.Label"
+                android:text="Who are they?" />
+
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/cgRelation"
+                style="@style/Chips" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:divider="@drawable/gap_8"
+            android:showDividers="middle">
+
+            <TextView
+                style="@style/Text.Label"
+                android:text="Tone" />
+
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/cgTone"
+                style="@style/Chips" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:divider="@drawable/gap_8"
+            android:showDividers="middle">
+
+            <TextView
+                style="@style/Text.Label"
+                android:text="Always write in" />
+
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/cgLanguage"
+                style="@style/Chips" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:divider="@drawable/gap_8"
+            android:showDividers="middle">
+
+            <TextView
+                style="@style/Text.Label"
+                android:text="Anything to remember (optional)"
+                android:labelFor="@id/etNotes" />
+
+            <EditText
+                android:id="@+id/etNotes"
+                style="@style/Field"
+                android:minHeight="80dp"
+                android:hint="Prefers short messages, call him Sir Ahmed"
+                android:maxLength="200" />
+        </LinearLayout>
+
+        <Button
+            android:id="@+id/btnSave"
+            style="@style/MainButton"
+            android:text="Save" />
+
+        <Button
+            android:id="@+id/btnRemove"
+            style="@style/SoftButton"
+            android:text="Remove"
+            android:textColor="@color/danger"
+            app:icon="@drawable/ic_trash_2"
+            app:iconTint="@color/danger" />
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

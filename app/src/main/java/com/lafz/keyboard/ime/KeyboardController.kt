@@ -1,15 +1,12 @@
 package com.lafz.keyboard.ime
 
+import android.os.Handler
+import android.os.Looper
 import android.view.inputmethod.EditorInfo
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateListOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import com.lafz.keyboard.Graph
-import com.lafz.keyboard.ai.AiException
 import com.lafz.keyboard.ai.Correction
 import com.lafz.keyboard.ai.LafzAi
+import com.lafz.keyboard.ai.ScamCheck
 import com.lafz.keyboard.ai.ToneCheck
 import com.lafz.keyboard.ai.Tools
 import com.lafz.keyboard.ai.Versions
@@ -18,6 +15,7 @@ import com.lafz.keyboard.data.Contact
 import com.lafz.keyboard.data.Lang
 import com.lafz.keyboard.data.Shortcut
 import com.lafz.keyboard.data.Tone
+import com.lafz.keyboard.data.Worker
 import com.lafz.keyboard.engine.AppMode
 import com.lafz.keyboard.engine.Mood
 import com.lafz.keyboard.engine.Predictor
@@ -27,13 +25,8 @@ import com.lafz.keyboard.engine.SensitiveGuard
 import com.lafz.keyboard.engine.Tap
 import com.lafz.keyboard.engine.ToneGuard
 import com.lafz.keyboard.engine.WriteRequest
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.ensureActive
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
+import com.lafz.keyboard.ui.isArabicScript
+import kotlin.properties.Delegates
 
 /** What the keyboard needs from the app it types into. The real one wraps an InputConnection. */
 interface Editor {
@@ -104,64 +97,73 @@ sealed interface Result {
 }
 
 /** All keyboard behaviour, free of Android views so it can be tested on its own. */
-class KeyboardController(private val graph: Graph, private val editor: Editor, private val scope: CoroutineScope) {
+class KeyboardController(private val graph: Graph, private val editor: Editor) : KeyListener {
     private val prefs get() = graph.settings.now
+    private val handler = Handler(Looper.getMainLooper())
 
-    var layout by mutableStateOf(Layout.English)
-    var symbols by mutableStateOf(0)
-    var shift by mutableStateOf(Shift.Off)
-    private var page by mutableStateOf(Panel.Keys)
+    /** Runs after every change of the values below. KeyboardScreen uses it to draw the keyboard again. */
+    var onChange: () -> Unit = {}
+
+    /** "var x by shown(1)" is a normal variable that also calls [onChange] whenever it gets a new value. */
+    private fun <T> shown(first: T) = Delegates.observable(first) { _, _, _ -> onChange() }
+
+    var layout by shown(Layout.English)
+    /** 0 for letters, 1 and 2 for the two pages of symbols. */
+    var symbols by shown(0)
+    var shift by shown(Shift.Off)
     /** The page shown above or instead of the keys. Leaving a page also stops reading aloud. */
-    var panel: Panel
-        get() = page
+    var panel = Panel.Keys
         set(next) {
-            if (next != page) editor.hush()
-            page = next
+            if (next != field) editor.hush()
+            field = next
+            onChange()
         }
     /** Tools instead of suggestions in the top bar while typing. The next typed letter brings suggestions back. */
-    var tools by mutableStateOf(false)
+    var tools by shown(false)
         private set
-    var hints by mutableStateOf<List<Hint>>(emptyList())
+    var hints by shown<List<Hint>>(emptyList())
         private set
-    var banner by mutableStateOf<Banner?>(null)
-    var sensitive by mutableStateOf<SensitiveGuard.Reason?>(null)
+    var banner by shown<Banner?>(null)
+    var sensitive by shown<SensitiveGuard.Reason?>(null)
         private set
-    var mode by mutableStateOf(AppMode.General)
+    var mode = AppMode.General
         private set
-    var contact by mutableStateOf<Contact?>(null)
+    var contact by shown<Contact?>(null)
         private set
-    var tone by mutableStateOf(Tone.Auto)
-    var busy by mutableStateOf<String?>(null)
+    var tone by shown(Tone.Auto)
+    var busy by shown<String?>(null)
         private set
-    var result by mutableStateOf<Result?>(null)
-    private var fieldEnter by mutableStateOf("")
-    /** While a tool waits, Enter runs it. Otherwise an unfinished idea could be sent to someone. */
-    val enterLabel get() = if (armed != null && fieldEnter.isNotEmpty()) "Go" else fieldEnter
+    var result by shown<Result?>(null)
     /** The tool waiting for text. It runs only when Go is pressed. */
-    var armed by mutableStateOf<Armed?>(null)
+    var armed by shown<Armed?>(null)
         private set
     /** The all tools page is choosing favourites instead of starting a tool. */
-    var editing by mutableStateOf(false)
+    var editing by shown(false)
+        private set
+    var typing by shown(false)
+        private set
+    /** Words highlighted by the slide on backspace. They go when the finger lifts. */
+    var marked by shown(0)
         private set
     /** The AI page should open at the people and tones. */
     var peopleFirst = false
         private set
-    var typing by mutableStateOf(false)
-        private set
-    /** Words highlighted by the slide on backspace. They go when the finger lifts. */
-    var marked by mutableIntStateOf(0)
-        private set
     /** Recent copies, newest first. Memory only: nothing here is ever written to storage. */
-    val clips = mutableStateListOf<String>()
+    var clips: List<String> by shown(emptyList())
+        private set
+
+    private var fieldEnter = ""
+    /** While a tool waits, Enter runs it. Otherwise an unfinished idea could be sent to someone. */
+    val enterLabel get() = if (armed != null && fieldEnter.isNotEmpty()) "Go" else fieldEnter
 
     private var pkg = ""
     private var multiline = false
     private var learn = true
     private var lastFix: Pair<String, String>? = null
     private var lastSpace = 0L
-    private var pause: Job? = null
-    private var hinting: Job? = null
-    private var work: Job? = null
+    /** The number of the newest search for suggestions and of the newest AI request. Answers with an older number are thrown away. */
+    private var hinting = 0
+    private var work = 0
     private var dismissedText = ""
     private var wipeFrom: String? = null
     private var span: Span? = null
@@ -202,14 +204,16 @@ class KeyboardController(private val graph: Graph, private val editor: Editor, p
     /** At most one question above the keys, and only when the keyboard opens: never in the middle of a sentence. */
     private fun askSomething() {
         val boards = graph.boards
-        scope.launch { graph.account.catchUp() }
-        scope.launch {
-            withContext(Dispatchers.Default) { boards.look() }
-            if (banner == null && !typing && boards.mayAsk) {
-                if (boards.judges) banner = Banner.Judge else if (boards.asks) banner = Banner.Offer
-                if (banner != null) boards.asked()
-            }
-            graph.updates.tick { release -> if (banner == null && !typing) { banner = Banner.Update(release.name); true } else false }
+        graph.account.catchUp()
+        boards.look()
+        if (banner == null && !typing && boards.mayAsk) {
+            if (boards.judges) banner = Banner.Judge else if (boards.asks) banner = Banner.Offer
+            if (banner != null) boards.asked()
+        }
+        graph.updates.tick { release ->
+            val free = banner == null && !typing
+            if (free) banner = Banner.Update(release.name)
+            free
         }
     }
 
@@ -218,12 +222,12 @@ class KeyboardController(private val graph: Graph, private val editor: Editor, p
     fun endTrial() { graph.boards.endTrial(); banner = Banner.Info("Your keys are back as they were.") }
     fun update() { banner = null; open("update/now") }
 
-    // region typing
+    // Typing
 
     /** Where a letter was touched. In password fields and on the symbol pages nothing is looked at. */
-    fun touched(tap: Tap) { if (learn && prefs.learnTyping && symbols == 0) graph.boards.learner.tap(tap) }
+    override fun touched(tap: Tap) { if (learn && prefs.learnTyping && symbols == 0) graph.boards.learner.tap(tap) }
 
-    fun press(key: Key) {
+    override fun press(key: Key) {
         when (key.act) {
             null -> type(key.text)
             Act.Shift -> shift = when (shift) { Shift.Off -> Shift.Once; Shift.Once -> Shift.Lock; Shift.Lock -> Shift.Off }
@@ -239,7 +243,7 @@ class KeyboardController(private val graph: Graph, private val editor: Editor, p
         }
     }
 
-    fun type(text: String) {
+    override fun type(text: String) {
         val out = if (shift != Shift.Off && layout.upper && symbols == 0) text.uppercase() else text
         if (out.length == 1 && !Predictor.isWordChar(out[0]) && out[0] != '/' && !out[0].isDigit()) endWord()
         editor.commit(out)
@@ -256,7 +260,7 @@ class KeyboardController(private val graph: Graph, private val editor: Editor, p
         val now = System.currentTimeMillis()
         val before = editor.before(80)
         val token = before.takeLastWhile { !it.isWhitespace() }
-        graph.store.shortcuts.value.find { it.trigger == token.lowercase() }?.let { return expand(it) }
+        graph.store.shortcuts.find { it.trigger == token.lowercase() }?.let { return expand(it) }
         if (now - lastSpace < 350 && before.endsWith(" ") && before.dropLast(1).lastOrNull()?.isLetterOrDigit() == true) {
             editor.delete(1)
             editor.commit(if (layout.script == Predictor.Script.Urdu) "۔ " else ". ")
@@ -284,7 +288,7 @@ class KeyboardController(private val graph: Graph, private val editor: Editor, p
             editor.commit(fix)
             lastFix = word to fix
             graph.boards.learner.fixed(word, fix)
-        } else if (word.length in 3..20 && !predictor.known(word) || word.lowercase() in graph.store.words.value) {
+        } else if (word.length in 3..20 && !predictor.known(word) || word.lowercase() in graph.store.words) {
             graph.store.learnWord(word.lowercase())
         }
     }
@@ -305,10 +309,10 @@ class KeyboardController(private val graph: Graph, private val editor: Editor, p
     }
 
     /** Backspace is being held. Undo should also bring back letters deleted before the slide began. */
-    fun startWipe() { wipeFrom = wholeText() }
+    override fun startWipe() { wipeFrom = wholeText() }
 
     /** A finger slides left from backspace: highlights this many words before the cursor. Nothing is deleted yet. */
-    fun selectWords(count: Int) {
+    override fun selectWords(count: Int) {
         if (wipeFrom == null) startWipe()
         val s = span ?: Span(editor.cursor(), editor.before(4000) + editor.selected()).also { span = it }
         val (words, chars) = wordsBack(s.text, count)
@@ -320,7 +324,7 @@ class KeyboardController(private val graph: Graph, private val editor: Editor, p
     }
 
     /** The finger is up, so the highlighted words go. It is easy to take too many, so they can be brought back. */
-    fun endWipe() {
+    override fun endWipe() {
         val previous = wipeFrom ?: return
         val s = span
         val words = marked
@@ -332,13 +336,13 @@ class KeyboardController(private val graph: Graph, private val editor: Editor, p
             val offer = Banner.Undo("$words words deleted", previous, wiped = true)
             banner = offer
             // It covers the AI key, so it does not stay for long.
-            scope.launch { delay(6000); if (banner === offer) banner = null }
+            handler.postDelayed({ if (banner === offer) banner = null }, 6000)
         }
         refresh()
     }
 
     /** The keyboard goes away in the middle of a slide: keep every word. */
-    fun cancelWipe() {
+    override fun cancelWipe() {
         span?.let { if (it.end >= 0) editor.select(it.end, it.end) }
         dropSelection()
     }
@@ -392,7 +396,7 @@ class KeyboardController(private val graph: Graph, private val editor: Editor, p
         if (!editor.sendGif(name)) banner = Banner.Info("This app does not accept GIFs here.")
     }
 
-    fun moveCursor(by: Int) = editor.moveCursor(by)
+    override fun moveCursor(by: Int) = editor.moveCursor(by)
 
     /** Recomputes suggestions now and runs the heavier checks once typing pauses. */
     fun refresh() {
@@ -407,29 +411,32 @@ class KeyboardController(private val graph: Graph, private val editor: Editor, p
         }
         if (sensitive != null) { hints = emptyList(); return }
 
-        hinting?.cancel()
+        // Looking through the word lists takes a moment, so it happens on the second thread.
+        hinting++
+        val number = hinting
         val script = layout.script
-        hinting = scope.launch {
-            hints = withContext(Dispatchers.Default) { buildHints(before, script) }
+        Worker.run {
+            val found = buildHints(before, script)
+            Worker.onMain { if (number == hinting) hints = found }
         }
-        pause?.cancel()
-        pause = scope.launch {
-            delay(600)
-            val text = wholeText()
-            val warning = if (prefs.rudeWarning && text != dismissedText) withContext(Dispatchers.Default) { ToneGuard.check(text) } else null
-            when {
-                warning != null && panel == Panel.Keys -> banner = Banner.Rude(warning)
-                banner is Banner.Rude -> banner = null
-            }
-        }
+        handler.removeCallbacks(checkTone)
+        handler.postDelayed(checkTone, 600)
         // An empty field usually means the message was sent. After a wipe it is the moment undo matters most.
         (banner as? Banner.Undo)?.let { if (before.isEmpty() && !it.wiped) banner = null }
+    }
+
+    /** Runs when nothing was typed for a moment. */
+    private val checkTone = Runnable {
+        val text = wholeText()
+        val warning = if (prefs.rudeWarning && sensitive == null && text != dismissedText) ToneGuard.check(text) else null
+        if (warning != null && panel == Panel.Keys) banner = Banner.Rude(warning)
+        else if (warning == null && banner is Banner.Rude) banner = null
     }
 
     private fun buildHints(before: String, script: Predictor.Script): List<Hint> = buildList {
         val token = before.takeLastWhile { !it.isWhitespace() }
         if (token.startsWith("/")) {
-            graph.store.shortcuts.value.filter { it.trigger.startsWith(token.lowercase()) }.take(4).forEach { add(Hint.Template(it)) }
+            graph.store.shortcuts.filter { it.trigger.startsWith(token.lowercase()) }.take(4).forEach { add(Hint.Template(it)) }
             if (isNotEmpty()) return@buildList
         }
         Quick.answer(before)?.let { add(Hint.Answer(it)); return@buildList }
@@ -444,16 +451,15 @@ class KeyboardController(private val graph: Graph, private val editor: Editor, p
             Mood.gif(before)?.let { add(Hint.Gif(it)) }
         }
     }
-    // endregion
 
-    // region panels
+    // Panels
 
-    fun show(next: Panel) {
+    fun show(next: Panel, people: Boolean = false) {
         if (sensitive != null && next !in listOf(Panel.Keys, Panel.Emoji, Panel.Languages)) {
             banner = Banner.Info(sensitive!!.message)
             return
         }
-        peopleFirst = false
+        peopleFirst = people
         editing = false
         panel = if (panel == next) Panel.Keys else next
         if (next != Panel.Result) cancelWork()
@@ -494,9 +500,7 @@ class KeyboardController(private val graph: Graph, private val editor: Editor, p
         if (sensitive != null || text.isBlank()) return
         val secret = SensitiveGuard.isSecret(text)
         if (!secret) {
-            clips.remove(text)
-            clips.add(0, text.take(5000))
-            while (clips.size > 12) clips.removeAt(clips.lastIndex)
+            clips = (listOf(text.take(5000)) + (clips - text)).take(12)
         }
         val report = ScamGuard.check(text)
         banner = when {
@@ -505,9 +509,8 @@ class KeyboardController(private val graph: Graph, private val editor: Editor, p
             else -> banner
         }
     }
-    // endregion
 
-    // region tools
+    // Tools
 
     val favourites get() = prefs.favourites.mapNotNull(Belt::find).ifEmpty { Belt.starters.mapNotNull(Belt::find) }
 
@@ -564,34 +567,38 @@ class KeyboardController(private val graph: Graph, private val editor: Editor, p
 
     private fun code(now: Armed) {
         val write = now.tool.id == "codewrite"
-        ask(if (write) "Writing the code" else "Looking for mistakes", now.tool.name, empty = now.tool.hint + ".", reach = FULL) {
-            val made = if (write) graph.ai.writeCode(it, now.picks[0]) else graph.ai.fixCode(it, now.picks[0])
-            Result.Code(it, if (write) "Only the code, ready to send" else "Corrected code", made.code, made.notes)
+        ask(if (write) "Writing the code" else "Looking for mistakes", now.tool.name, empty = now.tool.hint + ".", reach = FULL) { text, onFail, onDone ->
+            if (write) graph.ai.writeCode(text, now.picks[0], onFail) { onDone(Result.Code(text, "Only the code, ready to send", it.code, it.notes)) }
+            else graph.ai.fixCode(text, now.picks[0], onFail) { onDone(Result.Code(text, "Corrected code", it.code, it.notes)) }
         }
     }
 
     private fun useTool(now: Armed) {
         val tool = Tools.find(now.tool.id)
-        ask("Working on it", now.tool.name, empty = now.tool.hint + ".", optional = tool.inputOptional) {
-            val answers = graph.ai.tool(tool, it, now.picks)
-            if (tool.id == "explain") Result.Reading(it, "In simple words", answers.first()) else Result.Options(it, now.tool.name, answers)
+        ask("Working on it", now.tool.name, empty = now.tool.hint + ".", optional = tool.inputOptional) { text, onFail, onDone ->
+            graph.ai.tool(tool, text, now.picks, onFail) { answers ->
+                onDone(if (tool.id == "explain") Result.Reading(text, "In simple words", answers.first()) else Result.Options(text, now.tool.name, answers))
+            }
         }
     }
 
     /** The phone's own check always answers. The model adds a second opinion when it can be reached. */
-    private fun checkScam() = ask("Checking for tricks", "Scam check", empty = "Paste the message or link first.") {
-        val local = ScamGuard.check(it)
-        val second = try { graph.ai.scam(it) } catch (_: AiException) { null }
+    private fun checkScam() = ask("Checking for tricks", "Scam check", empty = "Paste the message or link first.") { text, _, onDone ->
+        graph.ai.scam(text, { onDone(scamResult(text, null)) }) { onDone(scamResult(text, it)) }
+    }
+
+    private fun scamResult(text: String, second: ScamCheck?): Result {
+        val local = ScamGuard.check(text)
         val title = when {
             local.level == ScamGuard.Level.Danger || second?.verdict == "scam" -> "Very likely a scam"
             local.level == ScamGuard.Level.Careful || second?.verdict == "suspicious" -> "Be careful with this"
             else -> "No warning signs found"
         }
-        val lines = local.reasons.map { r -> "• $r" } + listOfNotNull(second?.reason, second?.advice).filter { l -> l.isNotBlank() }
-        Result.Reading(it, title, lines.joinToString("\n").ifEmpty { "That does not prove it is safe. Never share a code or PIN with anyone." }, insert = false)
+        val lines = local.reasons.map { "• $it" } + listOfNotNull(second?.reason, second?.advice).filter { it.isNotBlank() }
+        return Result.Reading(text, title, lines.joinToString("\n").ifEmpty { "That does not prove it is safe. Never share a code or PIN with anyone." }, insert = false)
     }
 
-    fun showPeople() { show(Panel.Ai); peopleFirst = true }
+    fun showPeople() = show(Panel.Ai, people = true)
 
     fun editFavourites() { show(Panel.Tools); editing = true }
 
@@ -605,43 +612,71 @@ class KeyboardController(private val graph: Graph, private val editor: Editor, p
     }
 
     fun resetFavourites() = graph.settings.update { it.copy(favourites = emptyList()) }
-    // endregion
 
-    // region AI
+    // AI
 
     private fun wholeText(reach: Int = NEAR) = editor.selected().ifEmpty { editor.before(reach) + editor.after(reach) }
 
     /** Turns a request such as "tell sir I will be late" into the message itself. */
-    fun compose(to: Lang? = null) = ask("Writing your message", "Write for me", empty = "Type your idea first, like: tell sir I will be late.") { Result.Rewrites(it, graph.ai.compose(it, context(), to)) }
+    fun compose(to: Lang? = null) = ask("Writing your message", "Write for me", empty = "Type your idea first, like: tell sir I will be late.") { text, onFail, onDone ->
+        graph.ai.compose(text, context(), to, onFail) { onDone(Result.Rewrites(text, it)) }
+    }
 
-    fun rewrite() = ask("Writing three versions", "Rewrite") { Result.Rewrites(it, graph.ai.versions(it, context())) }
-    fun fix() = ask("Checking your grammar", "Fix") { Result.Fixes(it, graph.ai.correct(it)) }
-    fun soften() = ask("Finding kinder words", "Soften") { Result.Softer(it, graph.ai.soften(it, context())) }
-    fun explain() = ask("Making it simple", "Explain") { Result.Reading(it, "In simple words", graph.ai.explain(it)) }
-    fun convert(to: Lang) = ask("Converting to ${to.label}", "Convert") { Result.Options(it, to.label, listOf(graph.ai.convert(it, to))) }
+    fun rewrite() = ask("Writing three versions", "Rewrite") { text, onFail, onDone ->
+        graph.ai.versions(text, context(), onFail) { onDone(Result.Rewrites(text, it)) }
+    }
 
-    /** Offline first: known spellings are fixed instantly, the model is only asked when online. */
-    fun tidyRoman() = ask("Tidying Roman Urdu", "Roman Urdu") { text ->
+    fun fix() = ask("Checking your grammar", "Fix") { text, onFail, onDone ->
+        graph.ai.correct(text, onFail) { onDone(Result.Fixes(text, it)) }
+    }
+
+    fun soften() = ask("Finding kinder words", "Soften") { text, onFail, onDone ->
+        graph.ai.soften(text, context(), onFail) { onDone(Result.Softer(text, it)) }
+    }
+
+    fun convert(to: Lang) = ask("Converting to ${to.label}", "Convert") { text, onFail, onDone ->
+        graph.ai.convert(text, to, onFail) { onDone(Result.Options(text, to.label, listOf(it))) }
+    }
+
+    /** Known spellings are fixed on the phone. The model adds a better version when it can be reached. */
+    fun tidyRoman() = ask("Tidying Roman Urdu", "Roman Urdu") { text, _, onDone ->
         val quick = graph.roman.tidy(text)
-        val full = runCatching { graph.ai.fixMixed(text) }.getOrNull()
-        Result.Options(text, "Cleaned up", listOfNotNull(full, quick.takeIf { it != full && it != text }).ifEmpty { listOf(text) })
+        graph.ai.fixMixed(text, { onDone(Result.Options(text, "Cleaned up", listOf(quick))) }) { full ->
+            val options = if (quick != full && quick != text) listOf(full, quick) else listOf(full)
+            onDone(Result.Options(text, "Cleaned up", options))
+        }
     }
 
-    fun replyTo(message: String) = ask("Thinking of replies", "Reply", message) { Result.Options(it, "Replies", graph.ai.replies(it, context()), insert = true) }
-    fun summarise(message: String) = ask("Summarising", "Summarise", message) { Result.Reading(it, "Summary", graph.ai.summarise(it)) }
-    fun translateCopied(message: String) = ask("Translating", "Translate", message) {
-        val to = if (graph.roman.looksRoman(it) || com.lafz.keyboard.ui.theme.isArabicScript(it)) Lang.English else Lang.Urdu
-        Result.Reading(it, to.label, graph.ai.convert(it, to))
+    fun replyTo(message: String) = ask("Thinking of replies", "Reply", message) { text, onFail, onDone ->
+        graph.ai.replies(text, context(), onFail) { onDone(Result.Options(text, "Replies", it, insert = true)) }
     }
 
-    fun spoken(raw: String) = ask("Cleaning up what you said", "Voice", raw) {
-        val clean = runCatching { graph.ai.polishVoice(it, context()) }.getOrNull()
-        Result.Options(it, "You said", listOfNotNull(clean, raw.takeIf { r -> r != clean }), insert = true, labels = if (clean == null) emptyList() else listOf("Tidied", "Word for word"))
+    fun summarise(message: String) = ask("Summarising", "Summarise", message) { text, onFail, onDone ->
+        graph.ai.summarise(text, onFail) { onDone(Result.Reading(text, "Summary", it)) }
+    }
+
+    fun translateCopied(message: String) = ask("Translating", "Translate", message) { text, onFail, onDone ->
+        val to = if (graph.roman.looksRoman(text) || isArabicScript(text)) Lang.English else Lang.Urdu
+        graph.ai.convert(text, to, onFail) { onDone(Result.Reading(text, to.label, it)) }
+    }
+
+    /** Without the model the words are offered just as they were heard. */
+    fun spoken(raw: String) = ask("Cleaning up what you said", "Voice", raw) { text, _, onDone ->
+        graph.ai.polishVoice(text, context(), { onDone(Result.Options(text, "You said", listOf(raw), insert = true)) }) { clean ->
+            onDone(Result.Options(text, "You said", if (raw == clean) listOf(clean) else listOf(clean, raw), insert = true, labels = listOf("Tidied", "Word for word")))
+        }
     }
 
     private fun context() = WritingContext(mode, contact, tone)
 
-    private fun ask(label: String, action: String, input: String? = null, empty: String = "Type something first, then tap again.", optional: Boolean = false, reach: Int = NEAR, block: suspend (String) -> Result) {
+    /**
+     * Checks whether the text may be sent, shows the page with the answer and calls [block].
+     * [block] gets the text and two functions: one for a message when it failed, one for the result.
+     */
+    private fun ask(
+        label: String, action: String, input: String? = null, empty: String = "Type something first, then tap again.", optional: Boolean = false, reach: Int = NEAR,
+        block: (text: String, onFail: (String) -> Unit, onDone: (Result) -> Unit) -> Unit,
+    ) {
         // Spaces at the start of a line mean something in code, so there only empty lines go.
         val text = (input ?: wholeText(reach)).let { if (reach == FULL) it.trimEnd().dropWhile { c -> c == '\n' } else it.trim() }
         this.reach = reach
@@ -658,31 +693,28 @@ class KeyboardController(private val graph: Graph, private val editor: Editor, p
             banner = Banner.Info(problem, if (!prefs.aiConsent && sensitive == null) "privacy" else null)
             return
         }
-        work?.cancel()
         editor.hush()
         banner = null
         result = null
         busy = label
         lastAction = action
         panel = Panel.Result
-        work = scope.launch {
-            val outcome = try {
-                block(text)
-            } catch (e: AiException) {
-                Result.Failed(text, e.message.orEmpty())
-            }
+        work++
+        val number = work
+        fun finish(outcome: Result) {
             // A cancelled tool must not show its answer over a newer one.
-            ensureActive()
+            if (number != work) return
             result = outcome
             busy = null
         }
+        block(text, { message -> finish(Result.Failed(text, message)) }, { finish(it) })
     }
 
     private var lastAction = ""
     private var reach = NEAR
 
     private fun cancelWork() {
-        work?.cancel()
+        work++
         busy = null
     }
 
@@ -712,7 +744,10 @@ class KeyboardController(private val graph: Graph, private val editor: Editor, p
     }
 
     fun speak(text: String) = editor.speak(text)
-    fun speakField() = wholeText().takeIf { it.isNotBlank() }?.let(editor::speak) ?: run { banner = Banner.Info("There is nothing to read yet.") }
+    fun speakField() {
+        val text = wholeText()
+        if (text.isBlank()) banner = Banner.Info("There is nothing to read yet.") else editor.speak(text)
+    }
     fun open(route: String) = editor.open(route)
     fun fieldText() = wholeText()
     fun replaceField(text: String) {
@@ -728,8 +763,7 @@ class KeyboardController(private val graph: Graph, private val editor: Editor, p
         graph.boards.save("Resized")
     }
     fun hide() = editor.hide()
-    fun tap() = editor.tap()
-    // endregion
+    override fun tap() = editor.tap()
 }
 
 /** The text before the point where a backspace slide began, and how much of it is highlighted. */

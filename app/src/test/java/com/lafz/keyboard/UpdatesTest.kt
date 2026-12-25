@@ -4,7 +4,6 @@ import android.Manifest
 import android.app.Application
 import android.app.NotificationManager
 import com.lafz.keyboard.data.Updates
-import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -33,26 +32,30 @@ class UpdatesTest {
     private var file = apk
     private val asked = mutableListOf<String>()
     private fun json() = """{"code":$code,"name":"$code.0","date":"2026-01-01","notes":["Faster","Nicer"],"apk":"https://github.com/x/Lafz.apk","sha256":"$sha","size":${apk.size}}"""
-    private fun updates(installed: Int = 4) = Updates(app, settings, "https://lafz.test/", installed, { url -> asked += url; if (!up) throw IOException(); if (url.endsWith(".apk")) file.inputStream() else json().byteInputStream() }, { now })
+    private val server = FakeServer { url, _, _ -> asked += url; if (!up) throw IOException(); 200 to if (url.endsWith(".apk")) file.decodeToString() else json() }
+    private fun updates(installed: Int = 4) = Updates(app, settings, true, installed, server.api, { now })
+    private fun Updates.checkNow(now: Boolean = false) = answerOf<Boolean> { _, onDone -> check(now, onDone) }
+    private fun Updates.tickNow(banner: () -> Boolean) { tick { banner() }; server.rest() }
+    private fun Updates.fetchNow() { fetch {}; waitUntil { state.progress == null } }
     private val day = Updates.AGAIN
 
     @Before fun fresh() = listOf("Found", "Checked", "Refused", "Quiet", "Shown").forEach { settings.putString("update$it", "") }
 
-    @Test fun aNewerVersionIsFoundAndRememberedAndTheServerIsLeftInPeace() = runBlocking {
+    @Test fun aNewerVersionIsFoundAndRememberedAndTheServerIsLeftInPeace() {
         val u = updates()
-        assertTrue(u.check())
-        assertEquals("5.0", u.state.value.release?.name)
-        u.check(); assertEquals(1, asked.size)
-        now += Updates.CHECK_EVERY; u.check(); assertEquals(2, asked.size)
+        assertTrue(u.checkNow())
+        assertEquals("5.0", u.state.release?.name)
+        u.checkNow(); assertEquals(1, asked.size)
+        now += Updates.CHECK_EVERY; u.checkNow(); assertEquals(2, asked.size)
         up = false
-        assertFalse(u.check(now = true))
-        assertEquals("5.0", updates().state.value.release?.name)
-        assertNull("already installed", updates(installed = 5).state.value.release)
+        assertFalse(u.checkNow(now = true))
+        assertEquals("5.0", updates().state.release?.name)
+        assertNull("already installed", updates(installed = 5).state.release)
     }
 
-    @Test fun threeTimesNoAndItIsOnlyShownInTheApp() = runBlocking {
+    @Test fun threeTimesNoAndItIsOnlyShownInTheApp() {
         val u = updates()
-        u.check()
+        u.checkNow()
         repeat(3) { i ->
             assertTrue("asks again after a day, time ${i + 1}", u.asks)
             u.later()
@@ -62,23 +65,23 @@ class UpdatesTest {
         assertFalse(u.asks)
         now += 30 * day
         assertFalse(updates().asks)
-        assertNotNull("still offered inside the app", updates().state.value.release)
+        assertNotNull("still offered inside the app", updates().state.release)
         code = 6
-        val next = updates(); next.check()
+        val next = updates(); next.checkNow()
         assertTrue("a newer one may ask again", next.asks)
     }
 
-    @Test fun theQuestionIsANotificationOrABanner() = runBlocking {
+    @Test fun theQuestionIsANotificationOrABanner() {
         val manager = app.getSystemService(NotificationManager::class.java)
         shadowOf(manager).setNotificationsEnabled(false)
         var banners = 0
         val u = updates()
-        u.tick { banners++; true }; u.tick { banners++; true }
+        u.tickNow { banners++; true }; u.tickNow { banners++; true }
         assertEquals("one question at a time", 1, banners)
         shadowOf(manager).setNotificationsEnabled(true)
         shadowOf(app).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
         now += day
-        u.tick { banners++; true }
+        u.tickNow { banners++; true }
         assertEquals(1, banners)
         val note = shadowOf(manager).allNotifications.single()
         assertEquals(listOf("Yes, update", "Not now"), note.actions.map { it.title })
@@ -86,17 +89,17 @@ class UpdatesTest {
         assertEquals(0, shadowOf(manager).allNotifications.size)
     }
 
-    @Test fun onlyTheRightFileIsOfferedForInstalling() = runBlocking {
+    @Test fun onlyTheRightFileIsOfferedForInstalling() {
         val u = updates()
-        u.check()
+        u.checkNow()
         file = "something else".toByteArray()
-        u.fetch()
-        assertNull(u.state.value.file); assertNotNull(u.state.value.error)
+        u.fetchNow()
+        assertNull(u.state.file); assertNotNull(u.state.error)
         file = apk
-        u.fetch()
-        assertEquals("a new version", u.state.value.file!!.readText()); assertNull(u.state.value.error)
-        up = false; u.fetch()
-        assertNotNull("not downloaded twice", u.state.value.file)
+        u.fetchNow()
+        assertEquals("a new version", u.state.file!!.readText()); assertNull(u.state.error)
+        up = false; u.fetchNow()
+        assertNotNull("not downloaded twice", u.state.file)
     }
 
     @Test fun brokenAnswersAreIgnored() {

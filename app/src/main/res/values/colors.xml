@@ -1,3 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- These stay the same at night. -->
     <color name="navy">#FF0B2545</color>
+    <color name="brand_teal">#14A89D</color>
+    <color name="violet">#6C5CE7</color>
+    <color name="coral">#FF6B6B</color>
+    <color name="amber">#F4B942</color>
+    <color name="ink_on_teal">#04211F</color>
+    <color name="pale">#B9C9DC</color>
+    <color name="dim">#8A04101F</color>
+    <color name="glass">#1FFFFFFF</color>
+    <color name="mint">#4FD8CC</color>
+    <color name="white">#FFFFFF</color>
+    <color name="tab_off">#C6D3E3</color>
+
+    <!-- These change at night, see values-night. -->
+    <color name="bg">#F3F6FA</color>
+    <color name="surface">#FFFFFF</color>
+    <color name="sunken">#E8EEF5</color>
+    <color name="text">#0B2545</color>
+    <color name="soft">#52637A</color>
+    <color name="line">#D9E2EC</color>
+    <color name="teal">#0B7F77</color>
+    <color name="teal_soft">#DDF3F1</color>
+    <color name="danger">#C73E3E</color>
+    <color name="main">#0B2545</color>
+    <color name="on_main">#FFFFFF</color>
+    <color name="on_teal">#FFFFFF</color>
+    <color name="tab_bar">#0B2545</color>
+
+    <!-- One colour for each group of tools, and the same colour as a quiet fill. -->
+    <color name="hue0">#0B8A81</color>
+    <color name="wash0">#1F0B8A81</color>
+    <color name="hue1">#2368D8</color>
+    <color name="wash1">#1F2368D8</color>
+    <color name="hue2">#5A49DB</color>
+    <color name="wash2">#1F5A49DB</color>
+    <color name="hue3">#D64545</color>
+    <color name="wash3">#1FD64545</color>
+    <color name="hue4">#A86E00</color>
+    <color name="wash4">#1FA86E00</color>
+    <color name="hue5">#3E536E</color>
+    <color name="wash5">#1F3E536E</color>
+    <color name="hue6">#0C8A4F</color>
+    <color name="wash6">#1F0C8A4F</color>
+    <color name="hue7">#C2620A</color>
+    <color name="wash7">#1FC2620A</color>
+    <color name="wash_danger">#1FC73E3E</color>
+    <color name="wash_teal">#1F0B7F77</color>
+    <color name="bg_clear">#00F3F6FA</color>
 </resources>

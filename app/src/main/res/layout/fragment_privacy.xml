@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@color/bg">
+
+    <include layout="@layout/page_header" />
+
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:scrollbars="none">
+
+        <LinearLayout style="@style/PageColumn">
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/rvAi"
+                style="@style/CardList" />
+
+            <TextView
+                style="@style/Text.Heading"
+                android:text="Always on your phone"
+                android:accessibilityHeading="true" />
+
+            <TextView
+                style="@style/Text.Lead"
+                android:text="Suggestions, the rude-message check, scam alerts, maths and the clipboard never leave this device. In password, card and banking fields the AI switches itself off." />
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/rvKeep"
+                style="@style/CardList" />
+
+            <Button
+                android:id="@+id/btnDeleteAll"
+                style="@style/MainButton"
+                android:text="Delete everything"
+                android:textColor="@color/on_teal"
+                app:icon="@drawable/ic_trash_2"
+                app:backgroundTint="@color/danger"
+                app:iconTint="@color/on_teal" />
+
+            <include layout="@layout/view_note" />
+
+            <LinearLayout
+                android:id="@+id/boxApps"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:divider="@drawable/gap_16"
+                android:showDividers="middle"
+                android:visibility="gone">
+
+                <TextView
+                    style="@style/Text.Heading"
+                    android:text="Apps where AI is allowed"
+                    android:accessibilityHeading="true" />
+
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/rvApps"
+                    style="@style/CardList" />
+            </LinearLayout>
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+</LinearLayout>

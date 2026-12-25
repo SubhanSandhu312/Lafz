@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The whole keyboard. Keys may draw outside their box, because the letter above a finger covers the line of suggestions. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:clipChildren="false">
+
+    <com.lafz.keyboard.ui.theme.BackdropView
+        android:id="@+id/backdrop"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+    <LinearLayout
+        android:id="@+id/boxKeyboard"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:clipChildren="false"
+        android:clipToPadding="false">
+
+        <include layout="@layout/keyboard_tool" />
+
+        <include layout="@layout/keyboard_strip" />
+
+        <FrameLayout
+            android:id="@+id/boxBody"
+            android:layout_width="match_parent"
+            android:layout_height="216dp"
+            android:clipChildren="false">
+
+            <com.lafz.keyboard.ime.KeyGridView
+                android:id="@+id/keyGrid"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_gravity="bottom"
+                android:paddingStart="3dp"
+                android:paddingEnd="3dp" />
+
+            <include layout="@layout/resize_frame" />
+
+            <FrameLayout
+                android:id="@+id/boxPanel"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:visibility="gone" />
+        </FrameLayout>
+    </LinearLayout>
+</FrameLayout>

@@ -1,42 +1,32 @@
 package com.lafz.keyboard
 
-import androidx.activity.ComponentActivity
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
-import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.performTouchInput
-import androidx.compose.foundation.layout.Box
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.unit.dp
-import com.lafz.keyboard.ime.Board
-import com.lafz.keyboard.ime.KeyArranger
+import android.view.ContextThemeWrapper
+import android.view.MotionEvent
+import android.view.View
+import com.lafz.keyboard.ime.KeyArrangerView
+import com.lafz.keyboard.ime.KeyLook
 import com.lafz.keyboard.ime.Layout
-import com.lafz.keyboard.ui.theme.LafzTheme
 import org.junit.Assert.assertEquals
-import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
+import org.robolectric.RuntimeEnvironment
 
 @RunWith(RobolectricTestRunner::class)
-@Config(application = TestApp::class)
 class ArrangeTest {
-    @get:Rule val rule = createAndroidComposeRule<ComponentActivity>()
-
     @Test fun aQuickDragMovesTheKeyItBeganOn() {
         val swaps = ArrayList<Pair<String, String>>()
-        rule.setContent {
-            LafzTheme {
-                Box(Modifier.testTag("keys")) { KeyArranger(Layout.English.keys(false, ""), false, 48.dp, Board(), null, {}, { a, b -> swaps += a to b }) }
-            }
-        }
+        val view = KeyArrangerView(ContextThemeWrapper(RuntimeEnvironment.getApplication(), R.style.Theme_Lafz))
+        view.onSwap = { from, to -> swaps += from to to }
+        view.show(Layout.English.keys(false, ""), 100, KeyLook())
+        view.measure(View.MeasureSpec.makeMeasureSpec(1000, View.MeasureSpec.EXACTLY), View.MeasureSpec.UNSPECIFIED)
+        view.layout(0, 0, view.measuredWidth, view.measuredHeight)
         // From Q to P in one jump, so the first movement seen is already over another key.
-        rule.onNodeWithTag("keys").performTouchInput {
-            val y = height / 8f
-            down(Offset(width * 0.05f, y)); moveTo(Offset(width * 0.5f, y)); moveTo(Offset(width * 0.95f, y)); up()
-        }
-        rule.runOnIdle { assertEquals(listOf("q" to "p"), swaps) }
+        fun touch(action: Int, x: Float) = view.dispatchTouchEvent(MotionEvent.obtain(0, 0, action, x, 50f, 0))
+        touch(MotionEvent.ACTION_DOWN, 50f)
+        touch(MotionEvent.ACTION_MOVE, 500f)
+        touch(MotionEvent.ACTION_MOVE, 950f)
+        touch(MotionEvent.ACTION_UP, 950f)
+        assertEquals(listOf("q" to "p"), swaps)
     }
 }

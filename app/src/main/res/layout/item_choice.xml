@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A question with a few answers to tap. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:divider="@drawable/gap_8"
+    android:showDividers="middle">
+
+    <TextView
+        android:id="@+id/tvChoice"
+        style="@style/Text.Label" />
+
+    <com.google.android.material.chip.ChipGroup
+        android:id="@+id/cgChoice"
+        style="@style/Chips" />
+</LinearLayout>

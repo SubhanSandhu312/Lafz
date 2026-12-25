@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The fonts of the theme. Theme.Lafz.Easy swaps them for the easy-to-read font. -->
+    <attr name="fontDisplay" format="reference" />
+    <attr name="fontTitle" format="reference" />
+    <attr name="fontBody" format="reference" />
+    <attr name="fontMedium" format="reference" />
+    <attr name="fontBold" format="reference" />
+    <attr name="fontHeavy" format="reference" />
+
+    <!-- The navy cover can have round corners at the bottom. -->
+    <declare-styleable name="CoverLayout">
+        <attr name="bottomRadius" format="dimension" />
+    </declare-styleable>
+</resources>

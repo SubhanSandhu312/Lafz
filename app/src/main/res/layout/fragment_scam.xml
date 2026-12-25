@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@color/bg">
+
+    <include layout="@layout/page_header" />
+
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <LinearLayout style="@style/PageColumn">
+
+            <TextView
+                style="@style/Text.Lead"
+                android:text="Paste a message or link. The first check happens on your phone, before anything is sent." />
+
+            <include layout="@layout/big_field" />
+
+            <LinearLayout
+                android:id="@+id/boxReport"
+                style="@style/Card"
+                android:orientation="horizontal"
+                android:padding="16dp">
+
+                <ImageView
+                    android:id="@+id/imgReport"
+                    style="@style/Tile" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginStart="14dp"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/tvReport"
+                        style="@style/Text.Heading" />
+
+                    <TextView
+                        android:id="@+id/tvReasons"
+                        style="@style/Text.Body"
+                        android:layout_marginTop="4dp" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <Button
+                android:id="@+id/btnAskAi"
+                style="@style/SoftButton"
+                android:text="Ask AI for a second opinion" />
+
+            <include layout="@layout/view_note" />
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/rvAnswers"
+                style="@style/PlainList" />
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+</LinearLayout>

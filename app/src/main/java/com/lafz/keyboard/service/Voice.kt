@@ -11,23 +11,22 @@ import android.speech.RecognitionListener
 import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
 import android.speech.tts.TextToSpeech
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
-import com.lafz.keyboard.ui.theme.isArabicScript
+import com.lafz.keyboard.ui.isArabicScript
 import java.util.Locale
 
 /** Speech recognition with a live transcript and a loudness value for the animated bars. */
 class Voice(private val context: Context) {
-    var listening by mutableStateOf(false)
+    var listening = false
         private set
-    var heard by mutableStateOf("")
+    var heard = ""
         private set
-    var level by mutableFloatStateOf(0f)
+    var level = 0f
         private set
-    var error by mutableStateOf<String?>(null)
+    var error: String? = null
         private set
+
+    /** Runs whenever one of the four values above changes. */
+    var onChange: () -> Unit = {}
 
     private var recognizer: SpeechRecognizer? = null
     private var onDone: (String) -> Unit = {}
@@ -50,6 +49,7 @@ class Voice(private val context: Context) {
         heard = ""; error = null; onDone = done
         if (!SpeechRecognizer.isRecognitionAvailable(context)) {
             error = "This phone has no speech service. Install or enable the Google app."
+            onChange()
             return
         }
         recognizer = SpeechRecognizer.createSpeechRecognizer(context).apply {
@@ -62,6 +62,7 @@ class Voice(private val context: Context) {
             })
         }
         listening = true
+        onChange()
     }
 
     fun stop() {
@@ -74,21 +75,23 @@ class Voice(private val context: Context) {
         recognizer = null
         listening = false
         level = 0f
+        onChange()
     }
 
     private val listener = object : RecognitionListener {
         override fun onReadyForSpeech(params: Bundle?) = Unit
         override fun onBeginningOfSpeech() = Unit
-        override fun onRmsChanged(rms: Float) { level = ((rms + 2f) / 12f).coerceIn(0f, 1f) }
+        override fun onRmsChanged(rms: Float) { level = ((rms + 2f) / 12f).coerceIn(0f, 1f); onChange() }
         override fun onBufferReceived(buffer: ByteArray?) = Unit
-        override fun onEndOfSpeech() { level = 0f }
+        override fun onEndOfSpeech() { level = 0f; onChange() }
         override fun onEvent(type: Int, params: Bundle?) = Unit
-        override fun onPartialResults(results: Bundle?) { text(results)?.let { heard = it } }
+        override fun onPartialResults(results: Bundle?) { heard = text(results) ?: heard; onChange() }
         override fun onResults(results: Bundle?) {
             val said = text(results) ?: heard
             release()
             heard = said
             if (said.isBlank()) error = "I did not catch that. Tap the mic to try again." else onDone(said)
+            onChange()
         }
 
         override fun onError(code: Int) {
@@ -99,6 +102,7 @@ class Voice(private val context: Context) {
             // The old session needs a moment to close, otherwise the new one is refused.
             if (code in QUIET && retries-- > 0) {
                 listening = true
+                onChange()
                 main.postDelayed(again, 350)
                 return
             }
@@ -109,6 +113,7 @@ class Voice(private val context: Context) {
                 12, 13 -> "Your phone cannot listen in this language yet. Try the other one."
                 else -> "I did not catch that. Tap the mic to try again."
             }
+            onChange()
         }
     }
 

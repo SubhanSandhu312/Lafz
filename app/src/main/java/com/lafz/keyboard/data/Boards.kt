@@ -3,9 +3,6 @@ package com.lafz.keyboard.data
 import com.lafz.keyboard.engine.Proposal
 import com.lafz.keyboard.engine.SlipLearner
 import com.lafz.keyboard.ime.Board
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -20,8 +17,15 @@ data class BoardsState(val versions: List<Version> = emptyList(), val trial: Tri
 /** Keeps the user's own keyboard: its earlier versions, the change on trial, and the copy that travels with the account. */
 class Boards(private val settings: Settings, private val clock: () -> Long = System::currentTimeMillis) {
     val learner = SlipLearner(runCatching { Crypto.open(settings.string(TOUCH)) }.getOrDefault(""))
-    private val _state = MutableStateFlow(settings.string(KEY)?.let { runCatching { read(JSONObject(it)) }.getOrNull() } ?: BoardsState())
-    val state: StateFlow<BoardsState> = _state.asStateFlow()
+
+    var state: BoardsState = settings.string(KEY)?.let { runCatching { read(JSONObject(it)) }.getOrNull() } ?: BoardsState()
+        private set(value) {
+            field = value
+            listeners.tell()
+        }
+
+    /** They run after every change of [state]. */
+    val listeners = Listeners()
 
     /** Uses [board] at once. [save] writes it into the history when the user is done. */
     fun use(board: Board) {
@@ -35,7 +39,7 @@ class Boards(private val settings: Settings, private val clock: () -> Long = Sys
 
     fun save(note: String) {
         val now = settings.now.board
-        val s = _state.value
+        val s = state
         val last = s.versions.firstOrNull()
         if (last?.board == now || last == null && now == Board()) return
         val fresh = Version(clock(), note, now)
@@ -45,47 +49,46 @@ class Boards(private val settings: Settings, private val clock: () -> Long = Sys
     }
 
     fun restore(version: Version) { endTrial(); use(version.board) }
-    fun remove(version: Version) = set(_state.value.copy(versions = _state.value.versions - version))
+    fun remove(version: Version) = set(state.copy(versions = state.versions - version))
     fun normal() { endTrial(); use(Board()) }
 
-    // region learning
 
     /** Looks for something worth offering. Called when the keyboard opens, so it never slows a key press. */
     fun look() {
-        val s = _state.value
+        val s = state
         if (!settings.now.learnTyping || s.trial != null || clock() < quietUntil) return
         val found = learner.propose(settings.now.board)
-        if (found != s.offer) _state.value = s.copy(offer = found)
+        if (found != s.offer) state = s.copy(offer = found)
     }
 
     /** The offer may be shown above the keys now. After an answer Lafz stays quiet for a while. */
-    val asks get() = _state.value.offer != null && clock() >= quietUntil
+    val asks get() = state.offer != null && clock() >= quietUntil
 
     fun tryOffer() {
-        val offer = _state.value.offer ?: return
+        val offer = state.offer ?: return
         val now = settings.now.board
         settings.update { it.copy(board = offer.board) }
         learner.restart()
         quiet(TRY_FOR)
-        set(_state.value.copy(offer = null, trial = Trial(now.reach, now.scale, offer.board.scale, offer.reasons, clock(), offer.rate, learner.totalLetters, learner.totalSlips)))
+        set(state.copy(offer = null, trial = Trial(now.reach, now.scale, offer.board.scale, offer.reasons, clock(), offer.rate, learner.totalLetters, learner.totalSlips)))
     }
 
     fun declineOffer() {
         learner.restart()
         quiet(3 * DAY)
-        _state.value = _state.value.copy(offer = null)
+        state = state.copy(offer = null)
     }
 
     /** Letters typed and share of slips since the trial began. */
     fun trialSoFar(): Pair<Int, Float> {
-        val t = _state.value.trial ?: return 0 to 0f
+        val t = state.trial ?: return 0 to 0f
         val letters = (learner.totalLetters - t.letters).coerceAtLeast(0)
         return letters to if (letters == 0) 0f else (learner.totalSlips - t.slips).coerceAtLeast(0) / letters.toFloat()
     }
 
     /** Enough daily use to ask whether the change should stay. */
     val judges: Boolean get() {
-        val t = _state.value.trial ?: return false
+        val t = state.trial ?: return false
         if (clock() < quietUntil) return false
         return trialSoFar().first >= 300 || clock() - t.since > 4 * DAY
     }
@@ -93,19 +96,19 @@ class Boards(private val settings: Settings, private val clock: () -> Long = Sys
     fun askLater() = quiet(DAY)
 
     fun keepTrial() {
-        val t = _state.value.trial ?: return
+        val t = state.trial ?: return
         val (letters, rate) = trialSoFar()
         val version = Version(clock(), "Learned from your typing", settings.now.board, true, t.rate, rate.takeIf { letters >= 100 })
         quiet(2 * DAY)
-        set(_state.value.copy(trial = null, versions = (listOf(version) + _state.value.versions).take(MOST)))
+        set(state.copy(trial = null, versions = (listOf(version) + state.versions).take(MOST)))
     }
 
     fun endTrial() {
-        val t = _state.value.trial ?: return
+        val t = state.trial ?: return
         settings.update { p -> p.copy(board = p.board.copy(reach = t.reach, scale = if (p.board.scale == t.tried) t.scale else p.board.scale)) }
         learner.restart()
         quiet(3 * DAY)
-        set(_state.value.copy(trial = null))
+        set(state.copy(trial = null))
     }
 
     /** Saved when the keyboard closes, not at every key. */
@@ -128,16 +131,15 @@ class Boards(private val settings: Settings, private val clock: () -> Long = Sys
         get() = settings.string(QUIET)?.toLongOrNull() ?: 0
         set(value) = settings.putString(QUIET, "$value")
     private fun quiet(time: Long) { quietUntil = clock() + time }
-    // endregion
 
-    // region the copy that travels with the account
+    // The copy that travels with the account
 
     /** Shape, switches and versions as text. No typed word is part of it. */
     fun export(): String = JSONObject().apply {
         val p = settings.now
         put("board", p.board.toJson())
         put("switches", JSONObject().apply { switches(p).forEach { (k, v) -> put(k, v) } })
-        val s = write(_state.value)
+        val s = write(state)
         put("versions", s.getJSONArray("versions"))
         s.optJSONObject("trial")?.let { put("trial", it) }
     }.toString()
@@ -158,7 +160,7 @@ class Boards(private val settings: Settings, private val clock: () -> Long = Sys
         learner.restart()
         // The counts of the trial belong to the other phone, so here the comparison starts again.
         val s = read(o).let { it.copy(trial = it.trial?.copy(letters = learner.totalLetters, slips = learner.totalSlips), at = at) }
-        _state.value = s
+        state = s
         settings.putString(KEY, write(s).toString())
     }
 
@@ -172,11 +174,11 @@ class Boards(private val settings: Settings, private val clock: () -> Long = Sys
         learner.restart()
         settings.putString(TOUCH, "")
         settings.putString(KEY, "")
-        _state.value = BoardsState()
+        state = BoardsState()
     }
 
     /** Something that travels has changed. */
-    private fun touch() = set(_state.value)
+    private fun touch() = set(state)
 
     private var seen = switches(settings.now)
     /** A switch such as autocorrect was changed somewhere in the app. */
@@ -186,11 +188,10 @@ class Boards(private val settings: Settings, private val clock: () -> Long = Sys
     }
 
     private fun set(next: BoardsState) {
-        val s = next.copy(at = maxOf(clock(), _state.value.at + 1))
-        _state.value = s
+        val s = next.copy(at = maxOf(clock(), state.at + 1))
+        state = s
         settings.putString(KEY, write(s).toString())
     }
-    // endregion
 
     companion object {
         private const val KEY = "boards"

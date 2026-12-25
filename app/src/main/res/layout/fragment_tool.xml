@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@color/bg">
+
+    <include layout="@layout/page_header" />
+
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <LinearLayout style="@style/PageColumn">
+
+            <TextView
+                android:id="@+id/tvLead"
+                style="@style/Text.Lead" />
+
+            <LinearLayout
+                android:id="@+id/boxChoices"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:divider="@drawable/gap_16"
+                android:showDividers="middle" />
+
+            <include layout="@layout/big_field" />
+
+            <Button
+                android:id="@+id/btnWrite"
+                style="@style/MainButton" />
+
+            <include layout="@layout/view_note" />
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/rvAnswers"
+                style="@style/PlainList" />
+
+            <TextView
+                android:id="@+id/tvPoetry"
+                style="@style/Text.Small.Soft"
+                android:text="New couplets written by AI, not quotes from a poet." />
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+</LinearLayout>

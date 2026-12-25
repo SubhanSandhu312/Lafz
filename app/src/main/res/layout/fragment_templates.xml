@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@color/bg">
+
+    <include layout="@layout/page_header" />
+
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:scrollbars="none">
+
+        <LinearLayout style="@style/PageColumn">
+
+            <TextView
+                style="@style/Text.Lead"
+                android:text="Type a shortcut such as /email in any app and press space." />
+
+            <include layout="@layout/view_blank" />
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/rvTemplates"
+                style="@style/CardList" />
+
+            <TextView
+                style="@style/Text.Heading"
+                android:layout_marginTop="8dp"
+                android:text="Marketplace"
+                android:accessibilityHeading="true" />
+
+            <TextView
+                style="@style/Text.Lead"
+                android:text="Ready-made packs. Friends can send you theirs as a code." />
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/rvPacks"
+                style="@style/CardList" />
+
+            <include layout="@layout/view_note" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:divider="@drawable/gap_10"
+                android:showDividers="middle">
+
+                <Button
+                    android:id="@+id/btnImport"
+                    style="@style/SoftButton"
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:text="Add from code"
+                    app:icon="@drawable/ic_download" />
+
+                <Button
+                    android:id="@+id/btnShareMine"
+                    style="@style/SoftButton"
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:text="Share mine"
+                    app:icon="@drawable/ic_share_2" />
+            </LinearLayout>
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+</LinearLayout>

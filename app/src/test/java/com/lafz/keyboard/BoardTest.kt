@@ -1,7 +1,7 @@
 package com.lafz.keyboard
 
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Rect
+import android.graphics.PointF
+import android.graphics.RectF
 import com.lafz.keyboard.data.Boards
 import com.lafz.keyboard.data.Prefs
 import com.lafz.keyboard.engine.SlipLearner
@@ -109,8 +109,8 @@ class BoardTest {
         val copy = OldKeyboard.measure(picture(mine), 408)!!.board()
         assertEquals(ids(mine), ids(copy))
         assertEquals(1.2f, copy.scale, 0.051f); assertEquals(4f, copy.gap, 0.6f); assertEquals(60f, copy.left.toFloat(), 5f)
-        val space = place(copy.arrange(Layout.English.keys(false, "")), 348f, 54f).first { it.key.id == "@Space" }.rect.width
-        assertEquals(place(mine.arrange(Layout.English.keys(false, "")), 348f, 54f).first { it.key.id == "@Space" }.rect.width, space, 12f)
+        val space = place(copy.arrange(Layout.English.keys(false, "")), 348f, 54f).first { it.key.id == "@Space" }.rect.width()
+        assertEquals(place(mine.arrange(Layout.English.keys(false, "")), 348f, 54f).first { it.key.id == "@Space" }.rect.width(), space, 12f)
     }
 
     @Test fun halfAKeyboardIsNotTrusted() {
@@ -124,14 +124,14 @@ class BoardTest {
 
     // region slips
 
-    private val r = Rect(300f, 0f, 400f, 150f)
-    private val t = Rect(400f, 0f, 500f, 150f)
-    private val f = Rect(350f, 150f, 450f, 300f)
+    private val r = RectF(300f, 0f, 400f, 150f)
+    private val t = RectF(400f, 0f, 500f, 150f)
+    private val f = RectF(350f, 150f, 450f, 300f)
 
     @Test fun neighboursAndDepth() {
         assertEquals(Side.Right, sideOf(r, t)); assertEquals(Side.Left, sideOf(t, r)); assertEquals(Side.Down, sideOf(r, f)); assertEquals(Side.Up, sideOf(f, t))
-        assertNull(sideOf(r, Rect(500f, 0f, 600f, 150f)))
-        assertEquals(0.05f, depth(Offset(395f, 70f), r, t, Side.Right), 0.001f)
+        assertNull(sideOf(r, RectF(500f, 0f, 600f, 150f)))
+        assertEquals(0.05f, depth(PointF(395f, 70f), r, t, Side.Right), 0.001f)
         assertEquals(0, Tap.step(0.049f)); assertEquals(1, Tap.step(0.051f)); assertEquals(-1, Tap.step(-0.01f)); assertEquals(Tap.DEEP, Tap.step(0.6f))
     }
 
@@ -211,11 +211,11 @@ class BoardTest {
         now += Boards.DAY + 1
         assertTrue(b.judges)
         val again = boards() // after a restart
-        assertNotNull(again.state.value.trial)
+        assertNotNull(again.state.trial)
         b.keepTrial()
-        val v = b.state.value.versions.single()
+        val v = b.state.versions.single()
         assertTrue(v.learned); assertTrue(v.before!! > 0f); assertEquals(0f, v.after)
-        assertNull(b.state.value.trial)
+        assertNull(b.state.trial)
         assertEquals(0.1f, settings.now.board.reach["r>t"])
     }
 
@@ -243,28 +243,28 @@ class BoardTest {
         b.use(Board().swap("q", "p")); b.save("Arranged by you")
         now += 3_600_000
         b.use(Board(scale = 1.2f)); b.save("Arranged by you")
-        assertEquals(2, b.state.value.versions.size)
-        b.restore(b.state.value.versions.last())
+        assertEquals(2, b.state.versions.size)
+        b.restore(b.state.versions.last())
         assertEquals(Board().swap("q", "p"), settings.now.board)
         b.normal()
         assertEquals(Board(), settings.now.board)
         repeat(30) { now += 3_600_000; b.use(Board(left = it + 1)); b.save("x") }
-        assertEquals(15, boards().state.value.versions.size)
+        assertEquals(15, boards().state.versions.size)
     }
 
     @Test fun anotherPhoneGetsTheSameKeyboard() {
         val b = boards()
         settings.update { it.copy(autocorrect = false, keyPopup = false) }
         b.use(Board().swap("q", "p").widen("@Space", 0.3f)); b.save("Arranged by you")
-        val text = b.export(); val at = b.state.value.at
+        val text = b.export(); val at = b.state.at
         val mine = settings.now
         b.clear(); settings.update { Prefs(onboarded = true) }
         val other = boards()
         other.import(text, at)
         assertEquals(mine.board, settings.now.board)
         assertFalse(settings.now.autocorrect || settings.now.keyPopup)
-        assertEquals(1, other.state.value.versions.size)
-        assertEquals(at, other.state.value.at)
+        assertEquals(1, other.state.versions.size)
+        assertEquals(at, other.state.at)
         other.import("rubbish", at + 5)
         assertEquals(mine.board, settings.now.board)
     }

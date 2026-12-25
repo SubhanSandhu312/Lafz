@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The writing tools on one page. Used by the studio screen and by the sheet over other apps, both through Studio.kt. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/studio"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:divider="@drawable/gap_16"
+    android:showDividers="middle">
+
+    <include layout="@layout/big_field" />
+
+    <TextView
+        android:id="@+id/tvVoice"
+        style="@style/Text.Lead" />
+
+    <include
+        android:id="@+id/noteTone"
+        layout="@layout/view_note" />
+
+    <LinearLayout
+        android:id="@+id/boxPeople"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:divider="@drawable/gap_8"
+        android:showDividers="middle">
+
+        <TextView
+            style="@style/Text.Label"
+            android:text="Writing to" />
+
+        <com.google.android.material.chip.ChipGroup
+            android:id="@+id/cgPeople"
+            style="@style/Chips" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:divider="@drawable/gap_8"
+        android:showDividers="middle">
+
+        <TextView
+            style="@style/Text.Label"
+            android:text="Tone" />
+
+        <com.google.android.material.chip.ChipGroup
+            android:id="@+id/cgTone"
+            style="@style/Chips" />
+    </LinearLayout>
+
+    <Button
+        android:id="@+id/btnRewrite"
+        style="@style/MainButton"
+        app:icon="@drawable/ic_wand_sparkles" />
+
+    <com.google.android.material.chip.ChipGroup
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:chipSpacing="8dp">
+
+        <Button
+            android:id="@+id/btnIdea"
+            style="@style/SoftButton"
+            android:layout_width="wrap_content"
+            android:text="Write it from my idea"
+            app:icon="@drawable/ic_sparkles" />
+
+        <Button
+            android:id="@+id/btnFix"
+            style="@style/SoftButton"
+            android:layout_width="wrap_content"
+            android:text="Fix and explain"
+            app:icon="@drawable/ic_spell_check" />
+
+        <Button
+            android:id="@+id/btnSoften"
+            style="@style/SoftButton"
+            android:layout_width="wrap_content"
+            android:text="Soften"
+            app:icon="@drawable/ic_heart_handshake" />
+
+        <Button
+            android:id="@+id/btnConvert"
+            style="@style/SoftButton"
+            android:layout_width="wrap_content"
+            android:text="Convert"
+            app:icon="@drawable/ic_arrow_left_right" />
+
+        <Button
+            android:id="@+id/btnTidy"
+            style="@style/SoftButton"
+            android:layout_width="wrap_content"
+            android:text="Tidy Roman Urdu"
+            app:icon="@drawable/ic_pen_line" />
+
+        <Button
+            android:id="@+id/btnExplain"
+            style="@style/SoftButton"
+            android:layout_width="wrap_content"
+            android:text="Explain"
+            app:icon="@drawable/ic_book_open" />
+    </com.google.android.material.chip.ChipGroup>
+
+    <LinearLayout
+        android:id="@+id/boxLanguages"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:divider="@drawable/gap_8"
+        android:showDividers="middle">
+
+        <TextView
+            android:id="@+id/tvLanguages"
+            style="@style/Text.Label"
+            android:text="Write it in" />
+
+        <com.google.android.material.chip.ChipGroup
+            android:id="@+id/cgLanguages"
+            style="@style/Chips" />
+    </LinearLayout>
+
+    <include
+        android:id="@+id/noteError"
+        layout="@layout/view_note" />
+
+    <include
+        android:id="@+id/noteResult"
+        layout="@layout/view_note" />
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rvAnswers"
+        style="@style/PlainList" />
+
+    <TextView
+        android:id="@+id/tvMistakes"
+        style="@style/Text.Heading"
+        android:text="What changed, and why" />
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rvMistakes"
+        style="@style/CardList" />
+</LinearLayout>

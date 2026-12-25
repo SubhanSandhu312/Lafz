@@ -3,6 +3,7 @@ package com.lafz.keyboard
 import com.lafz.keyboard.ime.Belt
 import com.lafz.keyboard.ime.Layout
 import com.lafz.keyboard.ime.Panel
+import com.lafz.keyboard.ui.theme.skins
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -35,10 +36,7 @@ class KeyboardShots : Shots() {
     @Test fun sliding() = keyboard("k27_sliding", typed = "Sir I am late today") { it.selectWords(3) }
     /** Every look with suggestions on, to judge how the letters read. */
     @Test fun allLooks() {
-        val chosen = androidx.compose.runtime.mutableStateOf(com.lafz.keyboard.ui.theme.skins.first())
-        rule.mainClock.autoAdvance = false
-        rule.setContent { com.lafz.keyboard.ui.theme.LafzTheme(false) { LookSample(chosen.value) } }
-        com.lafz.keyboard.ui.theme.skins.forEach { rule.runOnUiThread { chosen.value = it }; snapQuick("look_${it.id}") }
+        for (look in skins) keyboard("look_${look.id}", theme = look.id, typed = "Thank you for the univ")
     }
     @Test fun looksPanel() = keyboard("k28_looks", theme = "stars") { it.show(Panel.Looks) }
     @Test fun resize() = keyboard("k17_resize") { it.panel = Panel.Resize }

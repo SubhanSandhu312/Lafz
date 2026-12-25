@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingBottom="18dp">
+
+    <TextView
+        android:id="@+id/tvTrigger"
+        style="@style/Text.Title"
+        android:textColor="@color/teal" />
+
+    <TextView
+        android:id="@+id/tvBody"
+        style="@style/Text.Small" />
+</LinearLayout>

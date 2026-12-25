@@ -2,7 +2,6 @@ import java.util.Properties
 
 plugins {
     alias(libs.plugins.android.application)
-    alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.roborazzi)
 }
 
@@ -44,6 +43,7 @@ android {
         // The fast build for daily use. It shares the debug signature, so it installs over the debug build and keeps the data.
         release {
             isMinifyEnabled = true
+            isShrinkResources = true
             // With a server the AI keys stay out of the app: anyone can unpack an APK and read them.
             val server = providers.gradleProperty("server").getOrElse(secrets.getProperty("SERVER_URL", "").trim())
             buildConfigField("String", "SERVER_URL", "\"$server\"")
@@ -52,7 +52,7 @@ android {
                 buildConfigField("String", "GEMINI_KEYS", "\"\"")
                 buildConfigField("String", "OPENROUTER_API_KEY", "\"\"")
             }
-            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             signingConfig = signingConfigs.getByName("debug")
         }
     }
@@ -62,8 +62,11 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
     buildFeatures {
-        compose = true
         buildConfig = true
+    }
+    // The Material library brings its few texts in 80 languages. Lafz itself speaks English.
+    androidResources {
+        localeFilters += "en"
     }
     testOptions {
         unitTests {
@@ -79,22 +82,16 @@ android {
 }
 
 dependencies {
-    implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.core.ktx)
-    implementation(libs.androidx.activity.compose)
-    implementation(libs.androidx.lifecycle.runtime.ktx)
-    implementation(libs.androidx.lifecycle.service)
-    implementation(libs.androidx.compose.ui)
-    implementation(libs.androidx.compose.material3)
-    implementation(libs.androidx.compose.ui.tooling.preview)
-    implementation(libs.lucide)
-    debugImplementation(libs.androidx.compose.ui.tooling)
-    debugImplementation(libs.androidx.compose.ui.test.manifest)
+    implementation(libs.androidx.appcompat)
+    implementation(libs.material)
+    implementation(libs.androidx.activity)
+    implementation(libs.androidx.constraintlayout)
+    implementation(libs.androidx.recyclerview)
+    implementation(libs.retrofit)
+    implementation(libs.retrofit.gson)
 
-    testImplementation(platform(libs.androidx.compose.bom))
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)
     testImplementation(libs.roborazzi)
-    testImplementation(libs.roborazzi.compose)
-    testImplementation(libs.androidx.compose.ui.test.junit4)
 }

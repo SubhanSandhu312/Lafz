@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A large place to write, with small buttons under the text. BigField.kt works it. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/boxField"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:background="@drawable/bg_field">
+
+    <EditText
+        android:id="@+id/etText"
+        style="@style/Field.Bare"
+        android:minHeight="120dp" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:paddingStart="6dp"
+        android:paddingTop="4dp"
+        android:paddingEnd="6dp"
+        android:paddingBottom="4dp">
+
+        <ImageButton
+            android:id="@+id/btnMic"
+            style="@style/IconButton"
+            android:src="@drawable/ic_mic"
+            android:contentDescription="Speak"
+            android:visibility="gone"
+            app:tint="@color/teal" />
+
+        <ImageButton
+            android:id="@+id/btnListen"
+            style="@style/IconButton.Soft"
+            android:src="@drawable/ic_volume_2"
+            android:contentDescription="Read aloud"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/btnFieldAction"
+            style="@style/WordButton"
+            android:text="Try an example" />
+    </LinearLayout>
+</LinearLayout>

@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@color/bg">
+
+    <include layout="@layout/page_header" />
+
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:scrollbars="none">
+
+        <LinearLayout style="@style/PageColumn">
+
+            <LinearLayout
+                android:id="@+id/boxUser"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/tvName"
+                    style="@style/Text.Heading" />
+
+                <TextView
+                    android:id="@+id/tvEmail"
+                    style="@style/Text.Lead" />
+            </LinearLayout>
+
+            <TextView
+                style="@style/Text.Lead"
+                android:text="The Lafz team can see your name, email, phone model, chosen look and how often you use the app. Your messages, history and people are never saved with your account." />
+
+            <include layout="@layout/view_note" />
+
+            <TextView
+                style="@style/Text.Heading"
+                android:text="Change password"
+                android:accessibilityHeading="true" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:divider="@drawable/gap_6"
+                android:showDividers="middle">
+
+                <TextView
+                    style="@style/Text.Label"
+                    android:text="Current password" />
+
+                <EditText
+                    android:id="@+id/etCurrent"
+                    style="@style/Field"
+                    android:inputType="textPassword"
+                    android:autofillHints="password"
+                    android:maxLength="200" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:divider="@drawable/gap_6"
+                android:showDividers="middle">
+
+                <TextView
+                    style="@style/Text.Label"
+                    android:text="New password, at least 8 characters" />
+
+                <EditText
+                    android:id="@+id/etNext"
+                    style="@style/Field"
+                    android:inputType="textPassword"
+                    android:autofillHints="password"
+                    android:maxLength="200" />
+            </LinearLayout>
+
+            <Button
+                android:id="@+id/btnChange"
+                style="@style/MainButton"
+                android:text="Change password" />
+
+            <Button
+                android:id="@+id/btnLogOut"
+                style="@style/SoftButton"
+                android:text="Log out"
+                app:icon="@drawable/ic_log_out" />
+
+            <Button
+                android:id="@+id/btnDelete"
+                style="@style/SoftButton"
+                android:text="Delete my account"
+                android:textColor="@color/danger" />
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+</LinearLayout>

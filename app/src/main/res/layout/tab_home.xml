@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="0dp"
+    android:layout_height="52dp"
+    android:layout_marginStart="2dp"
+    android:layout_marginEnd="2dp"
+    android:layout_weight="1"
+    android:clickable="true"
+    android:contentDescription="Home"
+    android:focusable="true"
+    android:gravity="center">
+
+    <ImageView
+        android:layout_width="21dp"
+        android:layout_height="21dp"
+        android:src="@drawable/ic_house" />
+
+    <TextView
+        style="@style/Text.Action"
+        android:layout_marginStart="8dp"
+        android:maxLines="1"
+        android:text="Home"
+        android:textColor="@color/ink_on_teal" />
+</LinearLayout>

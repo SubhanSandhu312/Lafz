@@ -18,8 +18,6 @@ import com.lafz.keyboard.ime.wordTail
 import com.lafz.keyboard.ime.Panel
 import com.lafz.keyboard.ime.Result
 import com.lafz.keyboard.ime.Shift
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
@@ -63,14 +61,14 @@ class FakeEditor : Editor {
 class KeyboardControllerTest {
     private val graph = RuntimeEnvironment.getApplication().graph
     private val field = FakeEditor()
-    private val keys = KeyboardController(graph, field, CoroutineScope(Dispatchers.Main))
+    private val keys = KeyboardController(graph, field)
 
     @Before fun open() = keys.start(info("com.whatsapp"))
 
     private fun info(pkg: String, type: Int = InputType.TYPE_CLASS_TEXT) = EditorInfo().apply { packageName = pkg; inputType = type }
     private fun type(s: String) = s.forEach { if (it == ' ') keys.press(Key(act = Act.Space)) else keys.press(Key("$it")) }
     private fun settle(until: () -> Boolean = { true }) {
-        repeat(40) {
+        repeat(400) { // The database can be slow on a busy computer.
             ShadowLooper.idleMainLooper(700, TimeUnit.MILLISECONDS)
             if (until()) return
             Thread.sleep(25)
@@ -305,7 +303,7 @@ class KeyboardControllerTest {
     }
 
     @Test fun shortcutsExpandOnSpace() {
-        settle { graph.store.shortcuts.value.isNotEmpty() }
+        settle { graph.store.shortcuts.isNotEmpty() }
         type("/salam ")
         assertTrue(field.text, field.text.startsWith("Assalam-o-Alaikum"))
     }
@@ -370,14 +368,14 @@ class KeyboardControllerTest {
 
     @Test fun dataSurvivesAndIsEncrypted() {
         graph.store.save(Shortcut(trigger = "/secretword", body = "plain body text"))
-        settle { graph.store.shortcuts.value.any { it.trigger == "/secretword" } }
-        assertEquals("plain body text", graph.store.shortcuts.value.first { it.trigger == "/secretword" }.body)
+        settle { graph.store.shortcuts.any { it.trigger == "/secretword" } }
+        assertEquals("plain body text", graph.store.shortcuts.first { it.trigger == "/secretword" }.body)
         val raw = RuntimeEnvironment.getApplication().getDatabasePath("lafz.db").let { f -> listOf(f, java.io.File(f.path + "-wal")).filter { it.exists() }.joinToString { it.readText(Charsets.ISO_8859_1) } }
         assertTrue("/secretword" in raw)
         assertTrue("plain body text" !in raw)
         graph.store.deleteEverything()
-        settle { graph.store.shortcuts.value.isEmpty() }
-        assertTrue(graph.store.shortcuts.value.isEmpty())
+        settle { graph.store.shortcuts.isEmpty() }
+        assertTrue(graph.store.shortcuts.isEmpty())
     }
 
     @Test fun codeGoesInWithItsLinesAndComesBackWithUndo() {

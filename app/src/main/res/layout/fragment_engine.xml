@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@color/bg">
+
+    <include layout="@layout/page_header" />
+
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:scrollbars="none">
+
+        <LinearLayout style="@style/PageColumn">
+
+            <TextView
+                android:id="@+id/tvEngine"
+                style="@style/Text.Lead" />
+
+            <LinearLayout
+                style="@style/Card"
+                android:padding="20dp"
+                android:divider="@drawable/gap_4"
+                android:showDividers="middle">
+
+                <TextView
+                    android:id="@+id/tvProvider"
+                    style="@style/Text.Heading" />
+
+                <TextView
+                    android:id="@+id/tvCalls"
+                    style="@style/Text.Lead" />
+            </LinearLayout>
+
+            <Button
+                android:id="@+id/btnTest"
+                style="@style/MainButton" />
+
+            <include layout="@layout/view_note" />
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/rvAnswers"
+                style="@style/PlainList" />
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+</LinearLayout>

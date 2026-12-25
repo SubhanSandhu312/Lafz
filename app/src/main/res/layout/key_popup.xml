@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The enlarged letter above a finger. -->
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    style="@style/KeyText.Bold"
+    android:layout_width="40dp"
+    android:layout_height="50dp"
+    android:gravity="center"
+    android:textSize="27sp"
+    android:background="@drawable/bg_key_12"
+    android:elevation="6dp"
+    android:visibility="invisible"
+    android:importantForAccessibility="no" />

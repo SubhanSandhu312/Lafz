@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/bg"
+    android:scrollbars="none">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:divider="@drawable/gap_20"
+        android:showDividers="middle"
+        android:paddingStart="20dp"
+        android:paddingTop="22dp"
+        android:paddingEnd="20dp"
+        android:paddingBottom="130dp">
+
+        <TextView
+            style="@style/Text.Display"
+            android:text="You"
+            android:accessibilityHeading="true" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:divider="@drawable/gap_8"
+            android:showDividers="middle">
+
+            <TextView
+                style="@style/Text.Label"
+                android:text="Name for greetings and sign-offs"
+                android:labelFor="@id/etName" />
+
+            <EditText
+                android:id="@+id/etName"
+                style="@style/Field"
+                android:hint="Your name"
+                android:inputType="textPersonName|textCapWords"
+                android:maxLength="30" />
+        </LinearLayout>
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rvKeyboard"
+            style="@style/CardList" />
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rvHelpers"
+            style="@style/CardList" />
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rvApp"
+            style="@style/CardList" />
+
+        <TextView
+            style="@style/Text.Small.Soft"
+            android:layout_marginStart="4dp"
+            android:layout_marginEnd="4dp"
+            android:text="Lafz means “word” in Urdu. Made by Khadija, Hania and Subhan." />
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

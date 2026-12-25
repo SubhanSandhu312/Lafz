@@ -1,0 +1,320 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The keyboard at the top stays in sight while everything below it scrolls. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@color/bg">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="60dp"
+        android:gravity="center_vertical"
+        android:paddingStart="8dp"
+        android:paddingEnd="8dp">
+
+        <ImageButton
+            android:id="@+id/btnBack"
+            style="@style/IconButton"
+            android:src="@drawable/ic_arrow_left"
+            android:contentDescription="Back" />
+
+        <TextView
+            android:id="@+id/tvPageTitle"
+            style="@style/Text.Heading"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:layout_marginStart="4dp"
+            android:layout_marginEnd="4dp"
+            android:maxLines="1"
+            android:accessibilityHeading="true" />
+
+        <ImageButton
+            android:id="@+id/btnUndo"
+            style="@style/IconButton"
+            android:src="@drawable/ic_undo_2"
+            android:contentDescription="Undo" />
+
+        <TextView
+            android:id="@+id/btnSaveTop"
+            style="@style/WordButton"
+            android:text="Save" />
+    </LinearLayout>
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+        <com.lafz.keyboard.ui.theme.BackdropView
+            android:id="@+id/backdrop"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+
+        <com.lafz.keyboard.ime.KeyArrangerView
+            android:id="@+id/arranger"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:layout_marginBottom="4dp" />
+    </FrameLayout>
+
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:scrollbars="none">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:divider="@drawable/gap_16"
+            android:showDividers="middle"
+            android:paddingStart="20dp"
+            android:paddingTop="14dp"
+            android:paddingEnd="20dp"
+            android:paddingBottom="40dp">
+
+            <LinearLayout
+                android:id="@+id/boxHint"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:paddingStart="4dp"
+                android:paddingEnd="4dp">
+
+                <ImageView
+                    android:layout_width="22dp"
+                    android:layout_height="22dp"
+                    android:src="@drawable/ic_hand"
+                    android:importantForAccessibility="no"
+                    app:tint="@color/teal" />
+
+                <TextView
+                    style="@style/Text.Lead"
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:layout_marginStart="12dp"
+                    android:text="Drag a key onto another to swap them. Tap a key to make it wider or narrower." />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/boxKey"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:divider="@drawable/gap_6"
+                android:showDividers="middle"
+                android:paddingStart="18dp"
+                android:paddingTop="10dp"
+                android:paddingEnd="10dp"
+                android:paddingBottom="10dp"
+                android:background="@drawable/bg_card">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/tvKeyName"
+                        style="@style/Text.Title" />
+
+                    <TextView
+                        android:id="@+id/tvKeyWidth"
+                        style="@style/Text.Small.Soft" />
+                </LinearLayout>
+
+                <ImageButton
+                    android:id="@+id/btnKeyReset"
+                    style="@style/IconButton.Soft"
+                    android:src="@drawable/ic_rotate_ccw"
+                    android:contentDescription="Put this key back" />
+
+                <ImageButton
+                    android:id="@+id/btnNarrower"
+                    style="@style/IconButton"
+                    android:background="@drawable/bg_step"
+                    android:src="@drawable/ic_minus"
+                    android:contentDescription="Narrower" />
+
+                <ImageButton
+                    android:id="@+id/btnWider"
+                    style="@style/IconButton"
+                    android:background="@drawable/bg_step"
+                    android:src="@drawable/ic_plus"
+                    android:contentDescription="Wider" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:divider="@drawable/gap_10"
+                android:showDividers="middle">
+
+                <TextView
+                    style="@style/Text.Heading"
+                    android:text="Learns from your slips"
+                    android:accessibilityHeading="true" />
+
+                <LinearLayout style="@style/Card">
+
+                    <androidx.recyclerview.widget.RecyclerView
+                        android:id="@+id/rvLearn"
+                        style="@style/PlainList" />
+
+                    <LinearLayout
+                        android:id="@+id/boxLearn"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:divider="@drawable/gap_10"
+                        android:showDividers="middle"
+                        android:paddingStart="16dp"
+                        android:paddingEnd="16dp"
+                        android:paddingBottom="16dp">
+
+                        <TextView
+                            android:id="@+id/tvLearnTitle"
+                            style="@style/Text.Title" />
+
+                        <TextView
+                            android:id="@+id/tvReasons"
+                            style="@style/Text.Small"
+                            android:lineSpacingExtra="4dp" />
+
+                        <com.google.android.material.progressindicator.LinearProgressIndicator
+                            android:id="@+id/progressLearn"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:max="100"
+                            app:indicatorColor="@color/teal"
+                            app:trackColor="@color/sunken"
+                            app:trackThickness="8dp"
+                            app:trackCornerRadius="4dp"
+                            app:trackStopIndicatorSize="0dp" />
+
+                        <TextView
+                            android:id="@+id/tvLearnText"
+                            style="@style/Text.Small.Soft" />
+
+                        <LinearLayout
+                            android:id="@+id/boxLearnButtons"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:divider="@drawable/gap_10"
+                            android:showDividers="middle">
+
+                            <Button
+                                android:id="@+id/btnLearnNo"
+                                style="@style/SoftButton"
+                                android:layout_width="0dp"
+                                android:layout_weight="1" />
+
+                            <Button
+                                android:id="@+id/btnLearnYes"
+                                style="@style/MainButton"
+                                android:layout_width="0dp"
+                                android:layout_weight="1" />
+                        </LinearLayout>
+                    </LinearLayout>
+                </LinearLayout>
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:divider="@drawable/gap_10"
+                android:showDividers="middle">
+
+                <TextView
+                    style="@style/Text.Heading"
+                    android:text="Quick starts"
+                    android:accessibilityHeading="true" />
+
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/rvPresets"
+                    style="@style/SideList"
+                    android:layout_width="match_parent" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:divider="@drawable/gap_10"
+                android:showDividers="middle">
+
+                <TextView
+                    style="@style/Text.Heading"
+                    android:text="Copy my old keyboard"
+                    android:accessibilityHeading="true" />
+
+                <TextView
+                    android:id="@+id/tvKnown"
+                    style="@style/Text.Lead" />
+
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/rvKnown"
+                    style="@style/SideList"
+                    android:layout_width="match_parent" />
+
+                <Button
+                    android:id="@+id/btnScreenshot"
+                    style="@style/SoftButton"
+                    app:icon="@drawable/ic_scan_text" />
+
+                <include layout="@layout/view_note" />
+
+                <TextView
+                    android:id="@+id/tvScreenshot"
+                    style="@style/Text.Small.Soft"
+                    android:text="Open your old keyboard with nothing typed, take a screenshot and choose it here. The AI sees only its lower half, once." />
+            </LinearLayout>
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/rvSlides"
+                style="@style/CardList" />
+
+            <Button
+                android:id="@+id/btnSave"
+                style="@style/MainButton"
+                android:text="Save my keyboard" />
+
+            <Button
+                android:id="@+id/btnNormal"
+                style="@style/SoftButton"
+                android:text="Back to normal"
+                app:icon="@drawable/ic_rotate_ccw" />
+
+            <TextView
+                style="@style/Text.Heading"
+                android:text="Versions"
+                android:accessibilityHeading="true" />
+
+            <TextView
+                android:id="@+id/tvVersions"
+                style="@style/Text.Lead" />
+
+            <TextView
+                android:id="@+id/tvNoVersions"
+                style="@style/Text.Small"
+                android:layout_width="match_parent"
+                android:paddingStart="16dp"
+                android:paddingTop="13dp"
+                android:paddingEnd="16dp"
+                android:paddingBottom="13dp"
+                android:background="@drawable/bg_note"
+                android:backgroundTint="@color/wash_teal"
+                android:text="Nothing saved yet. Your first change will show up here." />
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/rvVersions"
+                style="@style/CardList" />
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+</LinearLayout>

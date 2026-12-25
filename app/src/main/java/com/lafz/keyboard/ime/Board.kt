@@ -1,7 +1,7 @@
 package com.lafz.keyboard.ime
 
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Rect
+import android.graphics.PointF
+import android.graphics.RectF
 import org.json.JSONArray
 import org.json.JSONObject
 import kotlin.math.abs
@@ -127,7 +127,7 @@ enum class Preset(val label: String, val change: (Board) -> Board) {
     Airy("Airy", { it.copy(gap = 4f, round = 16) }),
 }
 
-// region neighbours
+// Which keys are neighbours
 
 /** Deeper into a key than any edge that learning looks at. */
 const val FAR = 9f
@@ -135,7 +135,7 @@ const val FAR = 9f
 enum class Side { Left, Right, Up, Down }
 
 /** Where [b] touches [a], or null when they are not next to each other. */
-fun sideOf(a: Rect, b: Rect): Side? = when {
+fun sideOf(a: RectF, b: RectF): Side? = when {
     abs(a.top - b.top) < 1.5f -> when {
         abs(b.left - a.right) < 1.5f -> Side.Right
         abs(b.right - a.left) < 1.5f -> Side.Left
@@ -148,10 +148,9 @@ fun sideOf(a: Rect, b: Rect): Side? = when {
 }
 
 /** How deep [at] lies inside [a], counted from the edge it shares with [b], as a share of [a]. Negative means it is already in [b]. */
-fun depth(at: Offset, a: Rect, b: Rect, side: Side): Float = when (side) {
-    Side.Left -> (at.x - a.left) / a.width
-    Side.Right -> (a.right - at.x) / a.width
-    Side.Up -> if (at.x in b.left..b.right) (at.y - a.top) / a.height else FAR
-    Side.Down -> if (at.x in b.left..b.right) (a.bottom - at.y) / a.height else FAR
+fun depth(at: PointF, a: RectF, b: RectF, side: Side): Float = when (side) {
+    Side.Left -> (at.x - a.left) / a.width()
+    Side.Right -> (a.right - at.x) / a.width()
+    Side.Up -> if (at.x in b.left..b.right) (at.y - a.top) / a.height() else FAR
+    Side.Down -> if (at.x in b.left..b.right) (a.bottom - at.y) / a.height() else FAR
 }
-// endregion

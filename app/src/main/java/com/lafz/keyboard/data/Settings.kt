@@ -1,11 +1,7 @@
 package com.lafz.keyboard.data
 
 import android.content.Context
-import androidx.core.content.edit
 import com.lafz.keyboard.ime.Board
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import org.json.JSONObject
 
 data class Prefs(
@@ -39,35 +35,40 @@ data class Prefs(
     val favourites: List<String> = emptyList(),
 )
 
+/** Keeps every setting in SharedPreferences. */
 class Settings(context: Context) {
     private val sp = context.getSharedPreferences("lafz", Context.MODE_PRIVATE)
-    private val _prefs = MutableStateFlow(load())
-    val prefs: StateFlow<Prefs> = _prefs.asStateFlow()
-    val now get() = _prefs.value
 
-    @Synchronized
+    /** All settings as they are now. */
+    var now: Prefs = load()
+        private set
+
+    /** They run after every change. */
+    val listeners = Listeners()
+
+    /** Example: settings.update { it.copy(sound = true) } */
     fun update(change: (Prefs) -> Prefs) {
-        val next = change(_prefs.value)
-        save(next)
-        _prefs.value = next
+        now = change(now)
+        save(now)
+        listeners.tell()
     }
 
     /** Remembers the last contact chosen inside each app, so the tone follows the conversation. */
     fun lastContact(pkg: String): Long = sp.getLong("contact:$pkg", -1)
-    fun setLastContact(pkg: String, id: Long) = sp.edit { putLong("contact:$pkg", id) }
+    fun setLastContact(pkg: String, id: Long) = sp.edit().putLong("contact:$pkg", id).apply()
 
     fun string(key: String): String? = sp.getString("x:$key", null)
-    fun putString(key: String, value: String) = sp.edit { putString("x:$key", value) }
+    fun putString(key: String, value: String) = sp.edit().putString("x:$key", value).apply()
 
     /** Clears learned data, keeps only that setup was finished, the look, the shape of the keys and the login. */
-    @Synchronized
     fun wipe() {
-        val keep = Prefs(onboarded = _prefs.value.onboarded, aiConsent = _prefs.value.aiConsent, theme = _prefs.value.theme, board = _prefs.value.board.copy(reach = emptyMap()))
+        val keep = Prefs(onboarded = now.onboarded, aiConsent = now.aiConsent, theme = now.theme, board = now.board.copy(reach = emptyMap()))
         val account = string(Account.KEY)
-        sp.edit(commit = true) { clear() }
+        sp.edit().clear().commit()
         save(keep)
         account?.let { putString(Account.KEY, it) }
-        _prefs.value = keep
+        now = keep
+        listeners.tell()
     }
 
     private fun load(): Prefs {
@@ -102,30 +103,32 @@ class Settings(context: Context) {
         )
     }
 
-    private fun save(p: Prefs) = sp.edit {
-        putBoolean("onboarded", p.onboarded)
-        putBoolean("aiConsent", p.aiConsent)
-        putString("name", p.name)
-        putString("theme", p.theme)
-        putBoolean("haptics", p.haptics)
-        putBoolean("sound", p.sound)
-        putBoolean("autocorrect", p.autocorrect)
-        putBoolean("autoCapital", p.autoCapital)
-        putBoolean("rudeWarning", p.rudeWarning)
-        putBoolean("scamAlert", p.scamAlert)
-        putBoolean("clipboardAi", p.clipboardAi)
-        putBoolean("saveHistory", p.saveHistory)
-        putBoolean("learnStyle", p.learnStyle)
-        putString("styleNote", Crypto.seal(p.styleNote))
-        putBoolean("numberRow", p.numberRow)
-        putBoolean("largeKeys", p.largeKeys)
-        putString("board", p.board.toJson().toString())
-        putBoolean("keyPopup", p.keyPopup)
-        putBoolean("learnTyping", p.learnTyping)
-        putBoolean("dyslexiaFont", p.dyslexiaFont)
-        putBoolean("voiceFirst", p.voiceFirst)
-        putBoolean("smartReplies", p.smartReplies)
-        putStringSet("blockedApps", p.blockedApps)
-        putString("favourites", p.favourites.joinToString(","))
+    private fun save(p: Prefs) {
+        val editor = sp.edit()
+        editor.putBoolean("onboarded", p.onboarded)
+        editor.putBoolean("aiConsent", p.aiConsent)
+        editor.putString("name", p.name)
+        editor.putString("theme", p.theme)
+        editor.putBoolean("haptics", p.haptics)
+        editor.putBoolean("sound", p.sound)
+        editor.putBoolean("autocorrect", p.autocorrect)
+        editor.putBoolean("autoCapital", p.autoCapital)
+        editor.putBoolean("rudeWarning", p.rudeWarning)
+        editor.putBoolean("scamAlert", p.scamAlert)
+        editor.putBoolean("clipboardAi", p.clipboardAi)
+        editor.putBoolean("saveHistory", p.saveHistory)
+        editor.putBoolean("learnStyle", p.learnStyle)
+        editor.putString("styleNote", Crypto.seal(p.styleNote))
+        editor.putBoolean("numberRow", p.numberRow)
+        editor.putBoolean("largeKeys", p.largeKeys)
+        editor.putString("board", p.board.toJson().toString())
+        editor.putBoolean("keyPopup", p.keyPopup)
+        editor.putBoolean("learnTyping", p.learnTyping)
+        editor.putBoolean("dyslexiaFont", p.dyslexiaFont)
+        editor.putBoolean("voiceFirst", p.voiceFirst)
+        editor.putBoolean("smartReplies", p.smartReplies)
+        editor.putStringSet("blockedApps", p.blockedApps)
+        editor.putString("favourites", p.favourites.joinToString(","))
+        editor.apply()
     }
 }

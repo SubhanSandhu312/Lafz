@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rvPanel"
+        style="@style/PlainList"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:paddingStart="10dp"
+        android:paddingEnd="10dp"
+        android:paddingBottom="2dp"
+        android:clipToPadding="false" />
+
+    <LinearLayout
+        android:id="@+id/boxEmpty"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:gravity="center"
+        android:paddingStart="32dp"
+        android:paddingEnd="32dp">
+
+        <ImageView
+            android:id="@+id/imgEmpty"
+            android:layout_width="28dp"
+            android:layout_height="28dp"
+            android:layout_marginBottom="10dp"
+            android:src="@drawable/ic_clipboard_list"
+            android:importantForAccessibility="no" />
+
+        <TextView
+            android:id="@+id/tvEmpty"
+            style="@style/KeyText"
+            android:layout_width="match_parent"
+            android:gravity="center"
+            android:fontFamily="?attr/fontBody"
+            android:textSize="15sp"
+            android:maxLines="5"
+            android:text="Copy a message in any app and it shows up here, ready to reply, summarise or translate."
+            android:lineHeight="21sp" />
+    </LinearLayout>
+</FrameLayout>

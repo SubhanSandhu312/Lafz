@@ -1,5 +1,13 @@
 [
   {
+    "code": 5,
+    "name": "1.3.0",
+    "date": "2026-12-25",
+    "notes": [
+      "Lafz has been rebuilt on the inside with classic Android screens. Everything works as before, and your settings, people and keyboards stay."
+    ]
+  },
+  {
     "code": 4,
     "name": "1.2.1",
     "date": "2026-12-25",

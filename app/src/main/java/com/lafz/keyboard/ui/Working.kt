@@ -1,28 +1,22 @@
 package com.lafz.keyboard.ui
 
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
 import com.lafz.keyboard.Graph
-import com.lafz.keyboard.ai.AiException
 import com.lafz.keyboard.engine.SensitiveGuard
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.launch
 
-/** One AI request on a screen: running, failed or finished. */
-class Working<T>(private val graph: Graph, private val scope: CoroutineScope) {
-    var busy by mutableStateOf(false)
+/** One AI request on a screen: running, failed or finished. [show] draws the screen again after each change. */
+class Working<T>(private val graph: Graph, private val show: () -> Unit) {
+    var busy = false
         private set
-    var error by mutableStateOf<String?>(null)
-    var value by mutableStateOf<T?>(null)
-    private var job: Job? = null
+    var error: String? = null
+    var value: T? = null
 
-    fun start(input: String, block: suspend () -> T) {
-        job?.cancel()
+    /** Counts the requests, so the late answer of an older one is thrown away. */
+    private var number = 0
+
+    /** [ask] gets two functions: call the first one with a message when it failed, or the second one with the answer. */
+    fun start(input: String, ask: (onFail: (String) -> Unit, onDone: (T) -> Unit) -> Unit) {
+        number++
+        val mine = number
         value = null
         error = when {
             !graph.settings.now.aiConsent -> "AI is off. Turn it on under You, Privacy."
@@ -30,20 +24,17 @@ class Working<T>(private val graph: Graph, private val scope: CoroutineScope) {
             else -> null
         }
         busy = error == null
-        if (!busy) return
-        job = scope.launch {
-            try {
-                value = block()
-            } catch (e: AiException) {
-                error = e.message
-            }
-            busy = false
-        }
+        show()
+        if (busy) ask({ message ->
+            if (mine == number) { error = message; busy = false; show() }
+        }, { answer ->
+            if (mine == number) { value = answer; busy = false; show() }
+        })
     }
-}
 
-@Composable
-fun <T> rememberWorking(graph: Graph): Working<T> {
-    val scope = rememberCoroutineScope()
-    return remember { Working(graph, scope) }
+    /** Forgets the running request, for example when the screen closes. */
+    fun cancel() {
+        number++
+        busy = false
+    }
 }

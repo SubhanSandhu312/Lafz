@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One step of the set-up on the navy cover. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="5dp"
+    android:layout_marginBottom="5dp"
+    android:background="@drawable/bg_glass"
+    android:foreground="?attr/selectableItemBackground"
+    android:gravity="center_vertical"
+    android:padding="18dp">
+
+    <TextView
+        android:id="@+id/tvNumber"
+        style="@style/Text.Title"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:background="@drawable/bg_circle"
+        android:backgroundTint="@color/glass"
+        android:gravity="center"
+        android:textColor="@color/white" />
+
+    <ImageView
+        android:id="@+id/imgDone"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:padding="10dp"
+        android:background="@drawable/bg_circle"
+        android:backgroundTint="@color/brand_teal"
+        android:src="@drawable/ic_check"
+        android:tint="@color/ink_on_teal"
+        android:importantForAccessibility="no" />
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:layout_marginStart="16dp"
+        android:layout_marginEnd="16dp"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/tvTitle"
+            style="@style/Text.Title"
+            android:textColor="@color/white" />
+
+        <TextView
+            android:id="@+id/tvAbout"
+            style="@style/Text.Small"
+            android:textColor="@color/pale" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/tvOpen"
+        style="@style/Text.Action"
+        android:background="@drawable/bg_small_button"
+        android:backgroundTint="@color/brand_teal"
+        android:paddingStart="14dp"
+        android:paddingTop="9dp"
+        android:paddingEnd="14dp"
+        android:paddingBottom="9dp"
+        android:text="Open"
+        android:textColor="@color/ink_on_teal" />
+</LinearLayout>

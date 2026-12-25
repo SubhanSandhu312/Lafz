@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The waiting tool with its options and the only button that runs it. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/boxTool"
+    android:layout_width="match_parent"
+    android:layout_height="48dp"
+    android:gravity="center_vertical"
+    android:paddingStart="6dp"
+    android:paddingTop="5dp"
+    android:paddingEnd="6dp"
+    android:visibility="gone">
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rvTool"
+        style="@style/SideList"
+        android:layout_width="0dp"
+        android:layout_weight="1" />
+
+    <TextView
+        android:id="@+id/btnGo"
+        style="@style/KeyText"
+        android:layout_height="38dp"
+        android:layout_marginStart="6dp"
+        android:layout_marginEnd="6dp"
+        android:paddingStart="18dp"
+        android:paddingEnd="18dp"
+        android:gravity="center"
+        android:textSize="16sp"
+        android:fontFamily="?attr/fontHeavy"
+        android:text="Go"
+        android:background="@drawable/bg_key_10"
+        android:foreground="?attr/selectableItemBackground" />
+
+    <ImageButton
+        android:id="@+id/btnDisarm"
+        style="@style/KeyIcon"
+        android:src="@drawable/ic_x"
+        android:contentDescription="Close the tool" />
+</LinearLayout>

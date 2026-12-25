@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@color/bg">
+
+    <include layout="@layout/page_header" />
+
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:scrollbars="none">
+
+        <LinearLayout style="@style/PageColumn">
+
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/cgKind"
+                style="@style/Chips" />
+
+            <LinearLayout
+                style="@style/Card"
+                android:padding="20dp">
+
+                <TextView
+                    android:id="@+id/tvQuestion"
+                    style="@style/Text.Lead" />
+
+                <TextView
+                    android:id="@+id/tvResult"
+                    style="@style/Text.Display"
+                    android:layout_marginTop="4dp"
+                    android:layout_marginBottom="4dp"
+                    android:letterSpacing="0" />
+
+                <TextView
+                    android:id="@+id/tvRate"
+                    style="@style/Text.Small.Soft" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:divider="@drawable/gap_6"
+                android:showDividers="middle">
+
+                <TextView
+                    style="@style/Text.Label"
+                    android:text="Amount (sums work too, like 12*3)" />
+
+                <EditText
+                    android:id="@+id/etAmount"
+                    style="@style/Field"
+                    android:hint="Amount"
+                    android:inputType="text"
+                    android:maxLength="30"
+                    android:maxLines="1"
+                    android:text="100" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical">
+
+                <TextView
+                    style="@style/Text.Label"
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:text="From" />
+
+                <Button
+                    android:id="@+id/btnSwap"
+                    style="@style/SoftButton"
+                    android:layout_width="wrap_content"
+                    android:text="Swap"
+                    app:icon="@drawable/ic_arrow_left_right" />
+            </LinearLayout>
+
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/cgFrom"
+                style="@style/Chips" />
+
+            <TextView
+                style="@style/Text.Label"
+                android:text="To" />
+
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/cgTo"
+                style="@style/Chips" />
+
+            <TextView
+                style="@style/Text.Lead"
+                android:text="On the keyboard, just type 100 usd to pkr or 25*4= and tap the answer." />
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+</LinearLayout>

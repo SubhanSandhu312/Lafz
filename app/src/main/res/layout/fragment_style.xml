@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@color/bg">
+
+    <include layout="@layout/page_header" />
+
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:scrollbars="none">
+
+        <LinearLayout style="@style/PageColumn">
+
+            <TextView
+                style="@style/Text.Lead"
+                android:text="Paste a few messages you wrote. Lafz keeps a short description of your style on this phone and uses it so rewrites sound like you." />
+
+            <LinearLayout
+                android:id="@+id/boxStyle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:divider="@drawable/gap_16"
+                android:showDividers="middle">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:divider="@drawable/gap_8"
+                    android:showDividers="middle">
+
+                    <TextView
+                        style="@style/Text.Label"
+                        android:text="How you write (edit it if it is wrong)"
+                        android:labelFor="@id/etStyle" />
+
+                    <EditText
+                        android:id="@+id/etStyle"
+                        style="@style/Field"
+                        android:maxLength="500" />
+                </LinearLayout>
+
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/rvUseStyle"
+                    style="@style/CardList" />
+
+                <Button
+                    android:id="@+id/btnForget"
+                    style="@style/SoftButton"
+                    android:text="Forget my style"
+                    android:textColor="@color/danger"
+                    app:icon="@drawable/ic_trash_2"
+                    app:iconTint="@color/danger" />
+            </LinearLayout>
+
+            <EditText
+                android:id="@+id/etSamples"
+                style="@style/Field"
+                android:minHeight="140dp"
+                android:hint="Paste three or more of your messages, one per line" />
+
+            <Button
+                android:id="@+id/btnLearn"
+                style="@style/MainButton"
+                app:icon="@drawable/ic_feather" />
+
+            <Button
+                android:id="@+id/btnDrafts"
+                style="@style/SoftButton" />
+
+            <include layout="@layout/view_note" />
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+</LinearLayout>

@@ -1,39 +1,54 @@
 package com.lafz.keyboard.data
 
 import com.lafz.keyboard.engine.Quick
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
+import com.lafz.keyboard.net.RetrofitClient
+import okhttp3.ResponseBody
+import org.json.JSONException
 import org.json.JSONObject
-import java.net.HttpURLConnection
-import java.net.URL
+import retrofit2.Call
+import retrofit2.Callback
+import retrofit2.Response
 import java.time.LocalDate
 
-/** Daily exchange rates from a free, key-less service. No user text is ever part of the request. */
+/** Daily exchange rates from a free service without a key. No user text is ever part of the request. */
 class Rates(private val settings: Settings) {
     init {
-        settings.string("rates")?.let(::apply)
+        val saved = settings.string("rates")
+        if (saved != null) use(saved)
     }
 
-    suspend fun refresh() = withContext(Dispatchers.IO) {
+    fun refresh() {
         val today = LocalDate.now().toString()
-        if (settings.string("ratesDay") == today) return@withContext
-        runCatching {
-            val http = URL("https://open.er-api.com/v6/latest/USD").openConnection() as HttpURLConnection
-            http.connectTimeout = 8000
-            http.readTimeout = 8000
-            http.inputStream.bufferedReader().use { it.readText() }
-        }.getOrNull()?.let { body ->
-            if (apply(body)) {
-                settings.putString("rates", body)
-                settings.putString("ratesDay", today)
+        if (settings.string("ratesDay") == today) return
+        RetrofitClient.api.rates().enqueue(object : Callback<ResponseBody> {
+            override fun onResponse(call: Call<ResponseBody>, response: Response<ResponseBody>) {
+                val text = response.body()?.string() ?: return
+                if (use(text)) {
+                    settings.putString("rates", text)
+                    settings.putString("ratesDay", today)
+                }
             }
+
+            override fun onFailure(call: Call<ResponseBody>, t: Throwable) {
+                // Without internet the rates of the last day stay in use.
+            }
+        })
+    }
+
+    private fun use(text: String): Boolean {
+        try {
+            val json = JSONObject(text)
+            val table = json.getJSONObject("rates")
+            val rates = HashMap<String, Double>()
+            for (currency in table.keys()) {
+                val rate = table.getDouble(currency)
+                if (rate > 0) rates[currency] = rate
+            }
+            Quick.rates = rates
+            Quick.ratesDate = json.optString("time_last_update_utc").split(" ").drop(1).take(3).joinToString(" ")
+            return true
+        } catch (e: JSONException) {
+            return false
         }
     }
-
-    private fun apply(body: String): Boolean = runCatching {
-        val json = JSONObject(body)
-        val table = json.getJSONObject("rates")
-        Quick.rates = table.keys().asSequence().associateWith { table.getDouble(it) }.filterValues { it > 0 }
-        Quick.ratesDate = json.optString("time_last_update_utc").split(" ").drop(1).take(3).joinToString(" ")
-    }.isSuccess
 }

@@ -1,10 +1,9 @@
 package com.lafz.keyboard
 
-import androidx.compose.ui.test.onNodeWithContentDescription
-import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollTo
-import androidx.compose.ui.test.performTextReplacement
+import android.widget.EditText
+import com.github.takahirom.roborazzi.captureScreenRoboImage
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -13,16 +12,19 @@ import org.robolectric.RobolectricTestRunner
 class AppShots : Shots() {
     @Test fun welcome() = onboarding("a00_welcome")
     @Test fun signUp() = signIn("a16_sign_up")
-    @Test fun signUpWithoutAnEmail() = signIn("a17_sign_up_error") {
-        rule.onNodeWithContentDescription("Name").performTextReplacement("Hania")
-        rule.onNodeWithText("Sign up").performScrollTo().performClick()
-        rule.onNodeWithText("Enter a valid email address.").assertExists()
+    @Test fun signUpWithoutAnEmail() = signIn("a17_sign_up_error") { main ->
+        main.findViewById<EditText>(R.id.etName).setText("Hania")
+        find(main, "Sign up")!!.performClick()
+        assertNotNull(find(main, "Enter a valid email address."))
     }
-    @Test fun permissions() = onboarding("a18_permissions", start = 3)
+    @Test fun permissions() = onboarding("a18_permissions", clicks = 2)
     @Test fun board() { arranged(); app("board", "a20_board"); graph.boards.clear() }
     @Test fun boardDark() { arranged(); graph.settings.update { it.copy(theme = "daylight") }; app("board", "a21_board_dark", dark = true); graph.boards.clear() }
     @Test fun update() { newer(); app("update", "a22_update") }
-    @Test fun updateQuestion() { newer(); app("home", "a23_update_question") }
+    @Test fun updateQuestion() {
+        newer(); fill(); keyboardIsOn(chosen = true); open(); rest(1500)
+        captureScreenRoboImage("build/shots/a23_update_question.png")
+    }
     @Test fun code() = app("tool/codefix", "a24_code")
     @Test fun typing() = app("typing", "a25_typing")
     private fun arranged() {
@@ -33,11 +35,21 @@ class AppShots : Shots() {
         repeat(130) { b.learner.tap(com.lafz.keyboard.engine.Tap("r", mapOf("t" to 9))); b.learner.tap(com.lafz.keyboard.engine.Tap("t")) }
         repeat(6) { b.learner.tap(com.lafz.keyboard.engine.Tap("r", mapOf("t" to 1))); b.learner.back('r'); b.learner.tap(com.lafz.keyboard.engine.Tap("t")) }
     }
-    private fun newer() = kotlinx.coroutines.runBlocking {
+    private fun newer() {
         graph.settings.putString("updateFound", """{"code":99,"name":"1.3","notes":["Move keys anywhere","New coding tools","Faster typing"],"apk":"https://github.com/x","sha256":"${"a".repeat(64)}","size":4100000}""")
         graph.updates.reload()
     }
     @Test fun account() = app("account", "a19_account")
+    @Test fun noListIsCut() {
+        fill(); keyboardIsOn(chosen = true)
+        val main = open()
+        val cut = ArrayList<String>()
+        for (page in listOf("home", "tools", "people", "you", "look", "board", "access", "typing", "templates", "style", "privacy", "history", "engine", "setup", "update", "fonts", "convert", "scam", "scan", "studio", "tool/shayari")) {
+            main.open(page); rest(800)
+            for (list in cutLists(main.window.decorView)) cut.add("$page: $list")
+        }
+        assertEquals(emptyList<String>(), cut)
+    }
     @Test fun home() = app("home", "a01_home")
     @Test fun homeDark() = app("home", "a02_home_dark", dark = true)
     @Test fun tools() = app("tools", "a03_tools")

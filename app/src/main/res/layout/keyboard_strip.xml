@@ -1,0 +1,298 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The line above the keys. Only one of the five rows is shown, see KeyboardStrip.kt. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/strip"
+    android:layout_width="match_parent"
+    android:layout_height="50dp"
+    android:paddingStart="6dp"
+    android:paddingEnd="6dp">
+    <!-- 1. A password or another secret -->
+    <LinearLayout
+        android:id="@+id/rowSecret"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:gravity="center_vertical"
+        android:visibility="gone">
+
+        <ImageView
+            android:id="@+id/imgSecret"
+            android:layout_width="18dp"
+            android:layout_height="18dp"
+            android:layout_marginStart="10dp"
+            android:layout_marginEnd="10dp"
+            android:src="@drawable/ic_lock_keyhole"
+            android:importantForAccessibility="no" />
+
+        <TextView
+            android:id="@+id/tvSecret"
+            style="@style/StripText" />
+
+        <ImageButton
+            android:id="@+id/btnHideSecret"
+            style="@style/StripIcon"
+            android:src="@drawable/ic_chevron_down"
+            android:contentDescription="Hide keyboard" />
+    </LinearLayout>
+    <!-- 2. The title of an open page -->
+    <LinearLayout
+        android:id="@+id/rowTitle"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:gravity="center_vertical"
+        android:visibility="gone">
+
+        <ImageButton
+            android:id="@+id/btnBack"
+            style="@style/StripIcon"
+            android:src="@drawable/ic_chevron_left"
+            android:contentDescription="Back to keys" />
+
+        <TextView
+            android:id="@+id/tvTitle"
+            style="@style/StripText.Bold"
+            android:layout_marginStart="4dp" />
+
+        <TextView
+            android:id="@+id/btnFirst"
+            style="@style/StripWord" />
+
+        <TextView
+            android:id="@+id/btnSecond"
+            style="@style/StripWord" />
+
+        <TextView
+            android:id="@+id/btnThird"
+            style="@style/StripWord" />
+    </LinearLayout>
+    <!-- 3. Words highlighted by sliding on backspace -->
+    <LinearLayout
+        android:id="@+id/rowMarked"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:gravity="center_vertical"
+        android:visibility="gone">
+
+        <ImageView
+            android:id="@+id/imgMarked"
+            android:layout_width="18dp"
+            android:layout_height="18dp"
+            android:layout_marginStart="10dp"
+            android:layout_marginEnd="10dp"
+            android:src="@drawable/ic_delete"
+            android:importantForAccessibility="no"
+            android:tint="@color/coral" />
+
+        <TextView
+            android:id="@+id/tvMarked"
+            style="@style/StripText.Bold" />
+
+        <TextView
+            android:id="@+id/tvMarkedHelp"
+            style="@style/KeyText"
+            android:layout_marginEnd="10dp"
+            android:text="Lift to delete, slide right to keep" />
+    </LinearLayout>
+    <!-- 4. A message with buttons -->
+    <LinearLayout
+        android:id="@+id/rowBanner"
+        android:layout_width="match_parent"
+        android:layout_height="42dp"
+        android:layout_gravity="center_vertical"
+        android:gravity="center_vertical"
+        android:paddingStart="12dp"
+        android:background="@drawable/bg_key_12"
+        android:visibility="gone">
+
+        <ImageView
+            android:id="@+id/imgBanner"
+            android:layout_width="18dp"
+            android:layout_height="18dp"
+            android:layout_marginEnd="8dp"
+            android:src="@drawable/ic_shield_alert"
+            android:importantForAccessibility="no" />
+
+        <TextView
+            android:id="@+id/tvBanner"
+            style="@style/StripText.Bold" />
+
+        <HorizontalScrollView
+            android:id="@+id/boxCopied"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:scrollbars="none">
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:gravity="center_vertical">
+
+                <TextView
+                    android:id="@+id/tvCopied"
+                    style="@style/KeyText"
+                    android:text="Copied" />
+
+                <TextView
+                    android:id="@+id/btnReply"
+                    style="@style/StripWord"
+                    android:text="Reply" />
+
+                <TextView
+                    android:id="@+id/btnSummarise"
+                    style="@style/StripWord"
+                    android:text="Summarise" />
+
+                <TextView
+                    android:id="@+id/btnTranslate"
+                    style="@style/StripWord"
+                    android:text="Translate" />
+            </LinearLayout>
+        </HorizontalScrollView>
+
+        <TextView
+            android:id="@+id/btnBannerNo"
+            style="@style/StripWord" />
+
+        <ImageView
+            android:id="@+id/imgUndo"
+            android:layout_width="16dp"
+            android:layout_height="16dp"
+            android:src="@drawable/ic_undo_2"
+            android:importantForAccessibility="no" />
+
+        <TextView
+            android:id="@+id/btnBannerYes"
+            style="@style/StripWord" />
+
+        <ImageButton
+            android:id="@+id/btnDismiss"
+            style="@style/StripIcon"
+            android:layout_width="40dp"
+            android:layout_height="match_parent"
+            android:paddingStart="11.5dp"
+            android:paddingEnd="11.5dp"
+            android:src="@drawable/ic_x"
+            android:contentDescription="Dismiss" />
+    </LinearLayout>
+    <!-- 5. Suggestions while typing, tools when idle -->
+    <LinearLayout
+        android:id="@+id/rowHints"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:gravity="center_vertical">
+
+        <TextView
+            android:id="@+id/btnAi"
+            style="@style/KeyText"
+            android:layout_width="48dp"
+            android:layout_height="38dp"
+            android:layout_marginEnd="4dp"
+            android:gravity="center"
+            android:textSize="17sp"
+            android:fontFamily="?attr/fontHeavy"
+            android:text="AI"
+            android:contentDescription="AI tools"
+            android:background="@drawable/bg_key_10"
+            android:foreground="?attr/selectableItemBackground" />
+
+        <ImageButton
+            android:id="@+id/btnTools"
+            style="@style/StripIcon"
+            android:background="@drawable/bg_key_10"
+            android:foreground="?attr/selectableItemBackground"
+            android:src="@drawable/ic_layout_grid" />
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rvHints"
+            style="@style/SideList"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1" />
+
+        <TextView
+            android:id="@+id/tvToolHint"
+            style="@style/StripText"
+            android:layout_marginStart="6dp"
+            android:layout_marginEnd="6dp" />
+
+        <HorizontalScrollView
+            android:id="@+id/boxIdle"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:scrollbars="none">
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:gravity="center_vertical">
+
+                <ImageButton
+                    android:id="@+id/btnResizeNarrow"
+                    style="@style/StripIcon"
+                    android:src="@drawable/ic_scaling"
+                    android:contentDescription="Resize keyboard" />
+
+                <LinearLayout
+                    android:id="@+id/btnPerson"
+                    android:layout_width="wrap_content"
+                    android:layout_height="38dp"
+                    android:layout_marginEnd="2dp"
+                    android:gravity="center_vertical"
+                    android:paddingStart="11dp"
+                    android:paddingEnd="11dp"
+                    android:background="@drawable/bg_key_10"
+                    android:foreground="?attr/selectableItemBackground">
+
+                    <ImageView
+                        android:id="@+id/imgPerson"
+                        android:layout_width="16dp"
+                        android:layout_height="16dp"
+                        android:src="@drawable/ic_user_round"
+                        android:importantForAccessibility="no" />
+
+                    <TextView
+                        android:id="@+id/tvPerson"
+                        style="@style/KeyText"
+                        android:layout_marginStart="6dp" />
+                </LinearLayout>
+
+                <ImageButton
+                    android:id="@+id/btnClipboard"
+                    style="@style/StripIcon"
+                    android:src="@drawable/ic_clipboard_list"
+                    android:contentDescription="Clipboard" />
+
+                <ImageButton
+                    android:id="@+id/btnTemplates"
+                    style="@style/StripIcon"
+                    android:src="@drawable/ic_square_slash"
+                    android:contentDescription="Templates" />
+
+                <ImageButton
+                    android:id="@+id/btnFonts"
+                    style="@style/StripIcon"
+                    android:src="@drawable/ic_type"
+                    android:contentDescription="Fancy fonts" />
+
+                <ImageButton
+                    android:id="@+id/btnResize"
+                    style="@style/StripIcon"
+                    android:src="@drawable/ic_scaling"
+                    android:contentDescription="Resize keyboard" />
+            </LinearLayout>
+        </HorizontalScrollView>
+
+        <ImageButton
+            android:id="@+id/btnMic"
+            style="@style/StripIcon"
+            android:src="@drawable/ic_mic"
+            android:contentDescription="Voice typing" />
+
+        <ImageButton
+            android:id="@+id/btnHide"
+            style="@style/StripIcon"
+            android:src="@drawable/ic_chevron_down"
+            android:contentDescription="Hide keyboard" />
+    </LinearLayout>
+</FrameLayout>

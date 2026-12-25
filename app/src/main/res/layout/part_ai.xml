@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/partAi"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:scrollbars="none">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:divider="@drawable/gap_18"
+        android:showDividers="middle"
+        android:paddingTop="40dp"
+        android:paddingBottom="20dp">
+
+        <TextView
+            style="@style/Text.Display"
+            android:text="You decide what the AI sees"
+            android:textColor="@color/white" />
+
+        <TextView
+            style="@style/Text.Body"
+            android:text="Nothing is sent while you type. Text goes out only when you tap an AI button."
+            android:textColor="@color/white"
+            android:drawablePadding="14dp"
+            app:drawableStartCompat="@drawable/ic_check"
+            app:drawableTint="@color/mint" />
+
+        <TextView
+            style="@style/Text.Body"
+            android:text="It is processed by Google Gemini, or by OpenRouter when Gemini is busy. Free AI services may keep requests to improve their models, so leave out secrets."
+            android:textColor="@color/white"
+            android:drawablePadding="14dp"
+            app:drawableStartCompat="@drawable/ic_check"
+            app:drawableTint="@color/mint" />
+
+        <TextView
+            style="@style/Text.Body"
+            android:text="Password, card and banking fields switch the AI off by themselves."
+            android:textColor="@color/white"
+            android:drawablePadding="14dp"
+            app:drawableStartCompat="@drawable/ic_check"
+            app:drawableTint="@color/mint" />
+
+        <TextView
+            style="@style/Text.Body"
+            android:text="History and people are encrypted on this phone. One tap deletes them all."
+            android:textColor="@color/white"
+            android:drawablePadding="14dp"
+            app:drawableStartCompat="@drawable/ic_check"
+            app:drawableTint="@color/mint" />
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

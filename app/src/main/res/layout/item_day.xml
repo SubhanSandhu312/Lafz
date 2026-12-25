@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One bar of the week. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="132dp"
+    android:orientation="vertical"
+    android:gravity="bottom|center_horizontal"
+    android:focusable="true">
+
+    <TextView
+        android:id="@+id/tvCount"
+        style="@style/Text.Label"
+        android:textColor="@color/text" />
+
+    <View
+        android:id="@+id/vBar"
+        android:layout_width="24dp"
+        android:layout_height="3dp"
+        android:layout_marginTop="4dp"
+        android:layout_marginBottom="6dp"
+        android:background="@drawable/bg_bar" />
+
+    <TextView
+        android:id="@+id/tvDay"
+        style="@style/Text.Tiny"
+        android:maxLines="1" />
+</LinearLayout>

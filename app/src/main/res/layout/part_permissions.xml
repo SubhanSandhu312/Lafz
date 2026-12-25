@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/partPermissions"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:scrollbars="none">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:divider="@drawable/gap_18"
+        android:showDividers="middle"
+        android:paddingTop="40dp"
+        android:paddingBottom="20dp">
+
+        <TextView
+            style="@style/Text.Display"
+            android:text="Let Lafz help you"
+            android:textColor="@color/white" />
+
+        <TextView
+            style="@style/Text.Body"
+            android:text="Each one turns on a feature. Typing works without them, and you can change them later under You."
+            android:textColor="@color/pale" />
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rvPermissions"
+            style="@style/PlainList"
+            android:layout_marginTop="-5dp"
+            android:layout_marginBottom="-5dp" />
+
+        <TextView
+            android:id="@+id/tvRestricted"
+            style="@style/Text.Small"
+            android:text="Is a switch grey, or does Android say “Restricted setting”? Open the Lafz app info, tap the three dots at the top, choose “Allow restricted settings”, then try again."
+            android:textColor="@color/white" />
+
+        <Button
+            android:id="@+id/btnAppInfo"
+            style="@style/CoverButton.Quiet"
+            android:text="Open app info" />
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

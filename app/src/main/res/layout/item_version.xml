@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:background="?attr/selectableItemBackground">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:minHeight="76dp"
+        android:paddingStart="16dp"
+        android:paddingTop="10dp"
+        android:paddingEnd="4dp"
+        android:paddingBottom="10dp">
+
+        <com.lafz.keyboard.ime.MiniBoardView
+            android:id="@+id/miniBoard"
+            android:layout_width="76dp"
+            android:layout_height="48dp"
+            android:background="@drawable/bg_mini"
+            android:padding="5dp" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginStart="14dp"
+            android:layout_marginEnd="14dp"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/tvNote"
+                style="@style/Text.Title" />
+
+            <TextView
+                android:id="@+id/tvWhen"
+                style="@style/Text.Small.Soft" />
+
+            <TextView
+                android:id="@+id/tvSlips"
+                style="@style/Text.Small.Soft" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/tvInUse"
+            style="@style/Text.Action"
+            android:layout_marginEnd="14dp"
+            android:textColor="@color/teal"
+            android:text="In use" />
+
+        <ImageButton
+            android:id="@+id/btnDelete"
+            style="@style/IconButton.Soft"
+            android:src="@drawable/ic_trash_2"
+            android:contentDescription="Delete this version" />
+    </LinearLayout>
+
+    <View
+        android:id="@+id/vLine"
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginStart="16dp"
+        android:background="@color/line" />
+</LinearLayout>

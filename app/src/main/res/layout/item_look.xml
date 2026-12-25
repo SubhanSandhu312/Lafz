@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A look in small: its scene, a few keys and its name. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="84dp"
+    android:layout_marginStart="4dp"
+    android:layout_marginTop="4dp"
+    android:layout_marginEnd="4dp"
+    android:layout_marginBottom="4dp"
+    android:background="@drawable/bg_key_14">
+
+    <com.lafz.keyboard.ui.theme.BackdropView
+        android:id="@+id/backdrop"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="20dp"
+        android:layout_marginStart="9dp"
+        android:layout_marginTop="9dp"
+        android:layout_marginEnd="9dp"
+        android:divider="@drawable/gap_4"
+        android:showDividers="middle">
+
+        <View
+            android:id="@+id/vKey1"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="@drawable/bg_key_5" />
+
+        <View
+            android:id="@+id/vKey2"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="@drawable/bg_key_5" />
+
+        <View
+            android:id="@+id/vKey3"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="@drawable/bg_key_5" />
+
+        <View
+            android:id="@+id/vKey4"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="@drawable/bg_key_5" />
+    </LinearLayout>
+    <!-- The name sits on a key of the same look, so it reads on any picture. -->
+    <LinearLayout
+        android:id="@+id/boxName"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|start"
+        android:layout_marginStart="9dp"
+        android:layout_marginEnd="9dp"
+        android:layout_marginBottom="9dp"
+        android:gravity="center_vertical"
+        android:paddingStart="7dp"
+        android:paddingTop="3dp"
+        android:paddingEnd="7dp"
+        android:paddingBottom="3dp"
+        android:background="@drawable/bg_key_5">
+
+        <TextView
+            android:id="@+id/tvName"
+            style="@style/KeyText.Bold"
+            android:textSize="12sp"
+            android:lineHeight="16sp" />
+
+        <ImageView
+            android:id="@+id/imgMoving"
+            android:layout_width="11dp"
+            android:layout_height="11dp"
+            android:layout_marginStart="5dp"
+            android:src="@drawable/ic_sparkles"
+            android:contentDescription="Moving" />
+
+        <ImageView
+            android:id="@+id/imgOn"
+            android:layout_width="13dp"
+            android:layout_height="13dp"
+            android:layout_marginStart="5dp"
+            android:src="@drawable/ic_check"
+            android:importantForAccessibility="no" />
+    </LinearLayout>
+
+    <View
+        android:id="@+id/vFrame"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+</FrameLayout>

@@ -7,47 +7,33 @@ import android.content.Intent
 import android.inputmethodservice.InputMethodService
 import android.media.AudioManager
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.view.KeyEvent
 import android.view.View
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputConnection
-import androidx.compose.ui.platform.ComposeView
-import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.core.content.FileProvider
 import androidx.core.view.inputmethod.EditorInfoCompat
 import androidx.core.view.inputmethod.InputConnectionCompat
 import androidx.core.view.inputmethod.InputContentInfoCompat
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleOwner
-import androidx.lifecycle.LifecycleRegistry
-import androidx.lifecycle.lifecycleScope
-import androidx.lifecycle.setViewTreeLifecycleOwner
-import androidx.savedstate.SavedStateRegistryController
-import androidx.savedstate.SavedStateRegistryOwner
-import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import android.view.inputmethod.ExtractedTextRequest
 import com.lafz.keyboard.MainActivity
 import com.lafz.keyboard.graph
 import com.lafz.keyboard.service.Speaker
 import com.lafz.keyboard.service.Voice
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 import java.io.File
 import java.util.concurrent.Executors
 
-/** The system keyboard. Android views stop here; everything visible is Compose. */
-class LafzIme : InputMethodService(), LifecycleOwner, SavedStateRegistryOwner, Editor {
-    private val registry = LifecycleRegistry(this)
-    private val saved = SavedStateRegistryController.create(this)
-    override val lifecycle: Lifecycle get() = registry
-    override val savedStateRegistry get() = saved.savedStateRegistry
-
+/** The keyboard as Android sees it. It is a service: Android starts it when a text field is touched and shows its view below the app. */
+class LafzIme : InputMethodService(), Editor {
     private lateinit var controller: KeyboardController
     private lateinit var voice: Voice
-    private var settle: Job? = null
+    private var screen: KeyboardScreen? = null
+    private val handler = Handler(Looper.getMainLooper())
+    private val settle = Runnable { controller.refresh() }
     /** Haptics and clicks talk to the system, which must not hold up the next letter. */
     private val feedback = Executors.newSingleThreadExecutor()
     private val vibrator by lazy { getSystemService(Context.VIBRATOR_SERVICE) as Vibrator }
@@ -58,39 +44,31 @@ class LafzIme : InputMethodService(), LifecycleOwner, SavedStateRegistryOwner, E
 
     override fun onCreate() {
         super.onCreate()
-        saved.performRestore(null)
-        registry.currentState = Lifecycle.State.CREATED
-        controller = KeyboardController(graph, this, lifecycleScope)
+        controller = KeyboardController(graph, this)
         voice = Voice(this)
         clipboard.addPrimaryClipChangedListener(clipListener)
     }
 
     override fun onCreateInputView(): View {
-        window.window?.decorView?.let {
-            it.setViewTreeLifecycleOwner(this)
-            it.setViewTreeSavedStateRegistryOwner(this)
-        }
-        return ComposeView(this).apply {
-            setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
-            setViewTreeLifecycleOwner(this@LafzIme)
-            setViewTreeSavedStateRegistryOwner(this@LafzIme)
-            setContent { KeyboardRoot(controller, graph, voice) }
-        }
+        screen?.close()
+        val next = KeyboardScreen(this, graph, controller, voice)
+        screen = next
+        return next.view
     }
 
     override fun onStartInputView(info: EditorInfo?, restarting: Boolean) {
         super.onStartInputView(info, restarting)
-        registry.currentState = Lifecycle.State.RESUMED
+        // The easy-to-read font belongs to the theme, and a theme is only read while the views are made.
+        if (screen?.easyFont != graph.settings.now.dyslexiaFont) setInputView(onCreateInputView())
         // The same field often restarts after a replace; keep the undo banner in that case.
         if (!restarting) controller.start(info) else controller.refresh()
     }
 
     override fun onFinishInputView(finishing: Boolean) {
         controller.cancelWipe()
-        graph.scope.launch { graph.boards.keepCounts() }
+        graph.boards.keepCounts()
         voice.release()
         speaker.stop()
-        registry.currentState = Lifecycle.State.CREATED
         super.onFinishInputView(finishing)
     }
 
@@ -98,18 +76,19 @@ class LafzIme : InputMethodService(), LifecycleOwner, SavedStateRegistryOwner, E
         super.onUpdateSelection(oldStart, oldEnd, newStart, newEnd, from, to)
         if (!isInputViewShown) return
         // Typing already refreshed the suggestions. This one is for a moved cursor, so fast typing may skip it.
-        settle?.cancel()
-        settle = lifecycleScope.launch { delay(60); controller.refresh() }
+        handler.removeCallbacks(settle)
+        handler.postDelayed(settle, 60)
     }
 
     override fun onEvaluateFullscreenMode() = false
 
     override fun onDestroy() {
         clipboard.removePrimaryClipChangedListener(clipListener)
+        handler.removeCallbacksAndMessages(null)
+        screen?.close()
         voice.release()
         speaker.close()
         feedback.shutdown()
-        registry.currentState = Lifecycle.State.DESTROYED
         super.onDestroy()
     }
 
@@ -119,7 +98,7 @@ class LafzIme : InputMethodService(), LifecycleOwner, SavedStateRegistryOwner, E
         if (!secret && clip.itemCount > 0) clip.getItemAt(0).text?.let { controller.copied(it.toString()) }
     }
 
-    // region Editor
+    // What the controller may do with the text field of the other app
 
     private val ic: InputConnection? get() = currentInputConnection
 
@@ -198,5 +177,4 @@ class LafzIme : InputMethodService(), LifecycleOwner, SavedStateRegistryOwner, E
     override fun hide() = requestHideSelf(0)
     override fun speak(text: String) = speaker.say(text)
     override fun hush() = speaker.stop()
-    // endregion
 }

@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@color/bg">
+
+    <include layout="@layout/page_header" />
+
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:scrollbars="none">
+
+        <LinearLayout style="@style/PageColumn">
+
+            <TextView
+                android:id="@+id/tvVersion"
+                style="@style/Text.Display" />
+
+            <TextView
+                android:id="@+id/tvLead"
+                style="@style/Text.Lead" />
+
+            <Button
+                android:id="@+id/btnCheck"
+                style="@style/SoftButton"
+                android:text="Check again"
+                app:icon="@drawable/ic_refresh_cw" />
+
+            <LinearLayout
+                android:id="@+id/boxNew"
+                style="@style/PageColumn"
+                android:padding="0dp">
+
+                <LinearLayout
+                    android:id="@+id/boxNotes"
+                    style="@style/Card"
+                    android:padding="20dp"
+                    android:divider="@drawable/gap_10"
+                    android:showDividers="middle">
+
+                    <TextView
+                        style="@style/Text.Heading"
+                        android:text="What is new" />
+
+                    <TextView
+                        android:id="@+id/tvNotes"
+                        style="@style/Text.Body"
+                        app:lineHeight="29sp"
+                        android:layout_width="match_parent" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/boxProgress"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:divider="@drawable/gap_8"
+                    android:showDividers="middle">
+
+                    <com.google.android.material.progressindicator.LinearProgressIndicator
+                        android:id="@+id/progress"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:max="100"
+                        app:indicatorColor="@color/teal"
+                        app:trackColor="@color/sunken"
+                        app:trackCornerRadius="5dp"
+                        app:trackThickness="10dp"
+                        app:trackStopIndicatorSize="0dp" />
+
+                    <TextView
+                        android:id="@+id/tvProgress"
+                        style="@style/Text.Lead" />
+                </LinearLayout>
+
+                <Button
+                    android:id="@+id/btnGet"
+                    style="@style/MainButton"
+                    app:icon="@drawable/ic_download" />
+
+                <include layout="@layout/view_note" />
+
+                <TextView
+                    android:id="@+id/tvAsk"
+                    style="@style/Text.Lead" />
+            </LinearLayout>
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+</LinearLayout>

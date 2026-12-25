@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/sheet"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:divider="@drawable/gap_18"
+        android:showDividers="middle"
+        android:paddingStart="20dp"
+        android:paddingEnd="20dp"
+        android:paddingBottom="20dp">
+
+        <com.google.android.material.bottomsheet.BottomSheetDragHandleView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+
+        <TextView
+            android:id="@+id/tvSheetTitle"
+            style="@style/Text.Heading"
+            android:accessibilityHeading="true" />
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rvTemplates"
+            style="@style/PlainList" />
+
+        <Button
+            android:id="@+id/btnInstall"
+            style="@style/MainButton"
+            android:text="Add to my keyboard"
+            app:icon="@drawable/ic_download" />
+
+        <Button
+            android:id="@+id/btnRemove"
+            style="@style/SoftButton"
+            android:text="Remove pack"
+            android:textColor="@color/danger"
+            app:icon="@drawable/ic_trash_2"
+            app:iconTint="@color/danger" />
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

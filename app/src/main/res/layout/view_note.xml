@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A coloured line of text, with one action on the right if there is something to do. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/boxNote"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_note"
+    android:gravity="center_vertical"
+    android:paddingStart="16dp"
+    android:paddingTop="6dp"
+    android:paddingEnd="6dp"
+    android:paddingBottom="6dp">
+
+    <TextView
+        android:id="@+id/tvNote"
+        style="@style/Text.Small"
+        android:layout_width="0dp"
+        android:layout_weight="1"
+        android:layout_marginTop="7dp"
+        android:layout_marginBottom="7dp" />
+
+    <TextView
+        android:id="@+id/btnNote"
+        style="@style/WordButton"
+        android:visibility="gone" />
+</LinearLayout>
